@@ -1,0 +1,12 @@
+Attendees: Faisal , Uma
+
+Decission:
+Final Tech stack we will Use:
+Next.js App Router + TypeScript
+Tailwind CSS
+Supabase PostgreSQL
+Supabase Auth
+Recharts for dashboard charts
+Browser Print to PDF for the monthly report
+Vercel for deployment
+GitHub for source control
