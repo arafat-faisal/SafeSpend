@@ -3,10 +3,54 @@
 
 import Link from "next/link";
 import { useState } from "react";
+// Faisal - Adding Supabase client and router for handling signup
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Faisal - using Supabase client and router for handling signup
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+
+  async function handleSignup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name"));
+    const email = String(formData.get("email"));
+    const password = String(formData.get("password"));
+    const confirmPassword = String(formData.get("confirmPassword"));
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } },
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    router.push("/login");
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050B18] text-white">
@@ -135,7 +179,7 @@ export default function SignupPage() {
               </p>
             </div>
 
-            <form className="space-y-5">
+            <form onSubmit={handleSignup} className="space-y-5">
 
               {/* Name */}
               <div>
@@ -220,11 +264,17 @@ export default function SignupPage() {
               </div>
 
               {/* Create Account */}
+              {error && (
+                <p className="text-sm text-red-400">
+                  {error}
+                </p>
+              )}
               <button
-                type="button"
-                className="mt-2 w-full rounded-xl bg-emerald-400 py-3.5 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-300 hover:shadow-emerald-500/30"
+                type="submit"
+                disabled={loading}
+                className="mt-2 w-full rounded-xl bg-emerald-400 py-3.5 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Create Account
+                {loading ? "Creating account..." : "Create Account"}
               </button>
 
             </form>
