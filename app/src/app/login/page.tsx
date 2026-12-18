@@ -3,9 +3,37 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { signIn } from "@/lib/supabase/auth";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email"));
+    const password = String(formData.get("password"));
+
+    setLoading(true);
+    setError("");
+
+    const { error } = await signIn(email, password);
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    router.push("/dashboard");
+    router.refresh();
+  }
 
   return (
     <main className="relative min-h-screen bg-slate-950 text-white">
@@ -134,7 +162,7 @@ export default function LoginPage() {
             </div>
 
             {/* Login Form */}
-            <form className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-5">
 
               {/* Email */}
               <div>
@@ -178,12 +206,15 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {error && <p className="text-sm text-red-400">{error}</p>}
+
               {/* Login Button */}
               <button
-                type="button"
-                className="w-full rounded-xl bg-emerald-400 py-3.5 text-lg font-semibold text-slate-950 hover:bg-emerald-300"
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-xl bg-emerald-400 py-3.5 text-lg font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
               >
-                Log In
+                {loading ? "Logging in..." : "Log In"}
               </button>
 
             </form>
