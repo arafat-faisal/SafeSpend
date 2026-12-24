@@ -4,169 +4,170 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "@/lib/supabase/auth";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email"));
-    const password = String(formData.get("password"));
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
 
-    setLoading(true);
     setError("");
 
-    const { error } = await signIn(email, password);
-
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
+    if (!email || !password) {
+      setError("Please enter your email and password.");
       return;
     }
 
+    // Frontend demonstration only.
     router.push("/dashboard");
-    router.refresh();
   }
 
   return (
-    <main className="relative min-h-screen bg-slate-950 text-white">
+    <main className="flex min-h-dvh items-center justify-center overflow-y-auto bg-[#E0ECE3] px-3 py-3 sm:px-5 sm:py-4 lg:h-dvh lg:min-h-0 lg:overflow-hidden">
 
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/50 via-slate-950 to-teal-950/40" />
-      <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-teal-500/10 blur-[120px]" />
+      {/* Main Card */}
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:h-[calc(100dvh-32px)] lg:min-h-0 lg:grid-cols-[1.2fr_0.8fr]">
 
-      {/* Main Layout */}
-      <div className="relative mx-auto grid min-h-screen max-w-[1400px] items-center gap-10 px-6 py-6 lg:grid-cols-2 lg:gap-24 lg:px-12 lg:py-5">
+        {/* LEFT WELCOME SECTION */}
+        <section className="relative flex flex-col justify-center overflow-hidden bg-gradient-to-br from-[#14532D] via-[#1C653C] to-[#267044] px-7 py-7 text-white sm:px-12 lg:min-h-0 lg:px-12 lg:py-5 xl:px-16">
 
-        {/* Left Section */}
-        <section className="flex flex-col justify-center">
+          {/* Decorative Shapes */}
+          <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full border-[45px] border-white/5" />
 
-          {/* Logo */}
-          <Link href="/" className="mb-7 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-400 text-2xl font-bold text-slate-950">
-              S
-            </div>
+          <div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full border-[45px] border-white/5" />
 
-            <span className="text-3xl font-bold">
-              Safe<span className="text-emerald-400">Spend</span>
-            </span>
-          </Link>
-
-          {/* Main Heading */}
-          <div className="max-w-xl">
-            <p className="mb-4 text-base font-semibold uppercase tracking-widest text-emerald-400">
-              Welcome back
-            </p>
-
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
-              Your finances.
-              <br />
-              Your progress.
-              <br />
-              <span className="text-emerald-400">
-                Your control.
-              </span>
-            </h1>
-
-            <p className="mt-4 max-w-lg text-lg leading-7 text-slate-300">
-              Pick up where you left off. Keep track of your expenses,
-              manage your budgets, and make every taka count.
-            </p>
+          <div className="pointer-events-none absolute right-12 top-8 grid grid-cols-4 gap-3 opacity-30">
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span key={i} className="h-1.5 w-1.5 rounded-full bg-white" />
+            ))}
           </div>
 
-          {/* Budget Preview */}
-          <div className="mt-7 max-w-lg rounded-2xl border border-slate-700 bg-slate-900/90 p-5 shadow-xl">
+          <span className="pointer-events-none absolute left-1/2 top-8 text-5xl font-light text-white/50">
+            +
+          </span>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-base text-slate-400">
-                  Monthly budget
-                </p>
+          <span className="pointer-events-none absolute bottom-16 right-12 text-5xl font-light text-white/50">
+            +
+          </span>
 
-                <p className="mt-1 text-3xl font-bold">
-                  ৳2,500
-                </p>
+          {/* LEFT CONTENT */}
+          <div className="relative z-10">
+
+            {/* Logo */}
+            <Link href="/" className="mb-6 inline-flex items-center gap-3 lg:mb-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#14532D] shadow-lg">
+                S
               </div>
 
-              <span className="rounded-full bg-emerald-400/10 px-4 py-2 text-sm text-emerald-400">
-                On track
+              <span className="text-xl font-bold tracking-tight">
+                SafeSpend
               </span>
+            </Link>
+
+            {/* Welcome Text */}
+            <div className="max-w-lg">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#B8DCC3]">
+                Welcome back
+              </p>
+
+              <h1 className="text-3xl font-bold leading-tight sm:text-4xl xl:text-5xl">
+                Your finances.
+                <br />
+                Your progress.
+                <br />
+                <span className="text-[#B8DCC3]">
+                  Your control.
+                </span>
+              </h1>
+
+              <p className="mt-3 max-w-md text-sm leading-6 text-white/80 sm:text-base">
+                Pick up where you left off. Track your expenses,
+                manage your budgets, and make every taka count.
+              </p>
             </div>
 
-            <div className="mt-5 flex items-end justify-between">
-              <div>
-                <p className="text-base text-slate-400">
+            {/* Finance Preview */}
+            <div className="mt-6 max-w-sm rounded-2xl border border-white/20 bg-white/10 p-4 shadow-xl backdrop-blur-sm lg:mt-5">
+
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-white/70">
+                    Monthly budget
+                  </p>
+
+                  <h3 className="mt-1 text-xl font-bold">
+                    ৳2,500
+                  </h3>
+                </div>
+
+                <span className="rounded-full bg-[#B8DCC3]/20 px-3 py-1.5 text-xs font-medium text-[#D5F1DC]">
+                  On track
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span className="text-white/70">
                   Amount spent
-                </p>
+                </span>
 
-                <p className="mt-1 text-2xl font-semibold">
+                <span className="font-semibold">
                   ৳1,250
-                </p>
+                </span>
               </div>
 
-              <p className="text-base text-emerald-400">
-                50% used
-              </p>
-            </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full w-1/2 rounded-full bg-[#B8DCC3]" />
+              </div>
 
-            {/* Progress Bar */}
-            <div className="mt-3 h-2 rounded-full bg-slate-700">
-              <div className="h-2 w-1/2 rounded-full bg-emerald-400" />
-            </div>
-
-            {/* Budget Message */}
-            <div className="mt-5 rounded-xl border border-emerald-400/10 bg-emerald-400/5 p-3">
-              <p className="text-lg font-medium">
-                ✓ You're doing great!
-              </p>
-
-              <p className="mt-1 text-base text-slate-400">
-                Keep your spending within your budget.
+              <p className="mt-2 text-xs text-white/70">
+                You're doing great! Keep saving.
               </p>
             </div>
 
           </div>
 
-          <p className="mt-5 text-base text-slate-500">
+          {/* Footer */}
+          <p className="relative z-10 mt-6 text-xs text-white/60 lg:mt-5">
             Spend smarter. Save better. Live better.
           </p>
 
         </section>
 
-        {/* Right Section - Login Form */}
-        <section className="flex items-center justify-center">
+        {/* RIGHT LOGIN SECTION */}
+        <section className="flex items-center justify-center bg-white px-6 py-8 sm:px-10 lg:min-h-0 lg:px-10 lg:py-5 xl:px-14">
 
-          <div className="w-full max-w-lg rounded-3xl border border-slate-700 bg-slate-900/95 p-7 shadow-2xl sm:p-8">
+          <div className="w-full max-w-md">
 
             {/* Form Heading */}
-            <div className="mb-6">
-              <p className="mb-3 text-base font-semibold text-emerald-400">
+            <div className="mb-7">
+              <p className="mb-1.5 text-xs font-semibold text-[#267044]">
                 WELCOME BACK
               </p>
 
-              <h2 className="text-3xl font-bold">
-                Log in to SafeSpend
+              <h2 className="text-2xl font-bold text-[#17211B] sm:text-3xl">
+                Sign In
               </h2>
 
-              <p className="mt-2 text-base text-slate-400">
-                Enter your details to access your account.
+              <p className="mt-1.5 text-sm text-gray-500">
+                Welcome back! Enter your details to access your account.
               </p>
             </div>
 
             {/* Login Form */}
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-4">
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="mb-2 block text-base">
+                <label
+                  htmlFor="email"
+                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                >
                   Email Address
                 </label>
 
@@ -176,13 +177,16 @@ export default function LoginPage() {
                   type="email"
                   placeholder="you@example.com"
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-base outline-none placeholder:text-slate-500 focus:border-emerald-400"
+                  className="w-full rounded-xl border border-[#D7E3DA] bg-[#F8FBF9] px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#267044] focus:ring-2 focus:ring-[#267044]/10"
                 />
               </div>
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="mb-2 block text-base">
+                <label
+                  htmlFor="password"
+                  className="mb-1.5 block text-sm font-medium text-gray-700"
+                >
                   Password
                 </label>
 
@@ -193,41 +197,50 @@ export default function LoginPage() {
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     required
-                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 pr-20 text-base outline-none placeholder:text-slate-500 focus:border-emerald-400"
+                    className="w-full rounded-xl border border-[#D7E3DA] bg-[#F8FBF9] px-4 py-3 pr-16 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#267044] focus:ring-2 focus:ring-[#267044]/10"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-base text-emerald-400"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#267044] hover:text-[#14532D]"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
                 </div>
               </div>
 
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {/* Error Message */}
+              {error && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+                  {error}
+                </p>
+              )}
 
               {/* Login Button */}
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-emerald-400 py-3.5 text-lg font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
+                className="w-full rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] py-3 text-sm font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.99]"
               >
-                {loading ? "Logging in..." : "Log In"}
+                Sign In
               </button>
 
             </form>
 
             {/* Signup Link */}
-            <p className="mt-6 text-center text-base text-slate-400">
-              Don't have an account?{" "}
+            <p className="mt-6 text-center text-sm text-gray-500">
+              New to SafeSpend?{" "}
               <Link
                 href="/signup"
-                className="font-semibold text-emerald-400 hover:underline"
+                className="font-semibold text-[#267044] hover:text-[#14532D] hover:underline"
               >
-                Create an account
+                Create an Account
               </Link>
+            </p>
+
+            {/* Footer */}
+            <p className="mt-7 text-center text-xs text-gray-400">
+              © 2026 SafeSpend. All rights reserved.
             </p>
 
           </div>

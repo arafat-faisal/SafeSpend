@@ -1,0 +1,274 @@
+
+"use client";
+
+import { useState } from "react";
+import { useDemoData } from "@/context/DemoDataContext";
+
+export default function ExpensesPage() {
+  const { expenses, addExpense, updateExpense, deleteExpense } =
+    useDemoData();
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Food");
+  const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(
+    "2026-12-24"
+  );
+
+  const totalExpenses = expenses.reduce(
+    (total, expense) => total + expense.amount,
+    0
+  );
+
+  // Open an empty form for adding an expense
+  function openAddForm() {
+    setEditingId(null);
+    setTitle("");
+    setCategory("Food");
+    setAmount("");
+    setDate(new Date().toLocaleDateString("en-CA"));
+    setShowForm(true);
+  }
+
+  // Load an existing expense into the form
+  function handleEdit(expense: (typeof expenses)[number]) {
+    setEditingId(expense.id);
+    setTitle(expense.title);
+    setCategory(expense.category);
+    setAmount(String(expense.amount));
+    setDate(expense.date);
+    setShowForm(true);
+  }
+
+  // Save a new or edited expense
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!title.trim() || !amount || Number(amount) <= 0 || !date) {
+      alert("Please enter valid expense details.");
+      return;
+    }
+
+    const expenseData = {
+      title: title.trim(),
+      category,
+      amount: Number(amount),
+      date,
+    };
+
+    if (editingId !== null) {
+      updateExpense(editingId, expenseData);
+    } else {
+      addExpense(expenseData);
+    }
+
+    setShowForm(false);
+    setEditingId(null);
+    setTitle("");
+    setCategory("Food");
+    setAmount("");
+    setDate(new Date().toLocaleDateString("en-CA"));
+  }
+
+  function handleCancel() {
+    setShowForm(false);
+    setEditingId(null);
+  }
+
+  return (
+    <div className="space-y-8">
+
+      {/* Page heading */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p className="text-sm font-medium text-[#267044]">
+            Manage your spending
+          </p>
+          <h1 className="mt-1 text-3xl font-bold text-gray-900">
+            Expenses
+          </h1>
+          <p className="mt-2 text-sm text-gray-600">
+            Track and manage all your daily expenses.
+          </p>
+        </div>
+
+        <button
+          onClick={showForm ? handleCancel : openAddForm}
+          className="rounded-xl bg-[#14532D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0B3B20]"
+        >
+          {showForm ? "Cancel" : "+ Add Expense"}
+        </button>
+      </div>
+
+      {/* Summary card */}
+      <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
+        <p className="text-sm font-medium text-gray-500">
+          Total Expenses
+        </p>
+
+        <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
+          ৳{totalExpenses.toLocaleString("en-BD")}
+        </h2>
+
+        <p className="mt-2 text-sm text-gray-500">
+          {expenses.length} transactions recorded
+        </p>
+      </div>
+
+      {/* Add / Edit form */}
+      {showForm && (
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm"
+        >
+          <h2 className="text-xl font-bold text-gray-900">
+            {editingId !== null ? "Edit Expense" : "Add New Expense"}
+          </h2>
+
+          {/* Expense name */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-gray-700">
+              Expense Name
+            </label>
+
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Lunch"
+              required
+              className="w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-3 text-gray-900 outline-none focus:border-[#267044]"
+            />
+          </div>
+
+          {/* Category, Amount and Date */}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Category
+              </label>
+
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-3 text-gray-900 outline-none focus:border-[#267044]"
+              >
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Shopping</option>
+                <option>Bills</option>
+                <option>Entertainment</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Amount (৳)
+              </label>
+
+              <input
+                type="number"
+                min="1"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="500"
+                required
+                className="w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-3 text-gray-900 outline-none focus:border-[#267044]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Date
+              </label>
+
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+                className="w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-3 text-gray-900 outline-none focus:border-[#267044]"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              className="rounded-xl bg-[#14532D] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0B3B20]"
+            >
+              {editingId !== null ? "Update Expense" : "Save Expense"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="rounded-xl border border-[#C9DDCE] px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-[#EAF2EC]"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Expense list */}
+      <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
+        <h2 className="mb-5 text-xl font-bold text-gray-900">
+          Recent Transactions
+        </h2>
+
+        {expenses.length === 0 ? (
+          <p className="py-8 text-center text-sm text-gray-500">
+            No expenses yet. Add your first expense!
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {expenses.map((expense) => (
+              <div
+                key={expense.id}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-[#C9DDCE] bg-[#EAF2EC] p-4 sm:flex-row sm:items-center"
+              >
+                <div>
+                  <h3 className="font-semibold text-gray-900">
+                    {expense.title}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-gray-600">
+                    {expense.category} · {expense.date}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <p className="font-bold text-[#14532D]">
+                    ৳{expense.amount.toLocaleString("en-BD")}
+                  </p>
+
+                  <button
+                    onClick={() => handleEdit(expense)}
+                    className="text-sm font-semibold text-[#267044] hover:text-[#14532D]"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (window.confirm("Delete this expense?")) {
+                        deleteExpense(expense.id);
+                      }
+                    }}
+                    className="text-sm font-semibold text-red-600 hover:text-red-800"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
