@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DemoDataProvider } from "@/context/DemoDataContext";
+
 export default function AppLayout({
   children,
 }: {
@@ -11,11 +12,11 @@ export default function AppLayout({
 }) {
   const pathname = usePathname();
 
-
   const navItems = [
-    { name: "Dashboard", href: "/dashboard" },
-    { name: "Expenses", href: "/expenses" },
-    { name: "Budgets", href: "/budgets" },
+    { name: "Dashboard", href: "/dashboard", icon: "▦" },
+    { name: "Expenses", href: "/expenses", icon: "↗" },
+    { name: "Budgets", href: "/budgets", icon: "◷" },
+    { name: "Reports", href: "/reports", icon: "▤" },
   ];
 
   function handleLogout() {
@@ -24,76 +25,72 @@ export default function AppLayout({
 
   return (
     <DemoDataProvider>
-    <div className="min-h-screen bg-[#07111f] text-slate-100">
+      <div className="min-h-screen bg-[#DCEAE0] text-gray-800 md:h-screen md:overflow-hidden">
 
-      {/* Header */}
-      <header className="border-b border-slate-700/60 bg-[#0b1728]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Sidebar */}
+        <aside className="no-print flex w-full flex-col bg-[#14532D] px-5 py-6 text-white md:fixed md:inset-y-0 md:left-0 md:h-screen md:w-64">
 
-          {/* Brand */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500 text-xl font-extrabold text-[#07111f] shadow-lg shadow-emerald-500/20">
+          {/* Logo */}
+          <Link href="/" className="mb-10 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-extrabold text-[#14532D]">
               S
             </div>
 
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-white">
-                Safe<span className="text-emerald-400">Spend</span>
-              </h1>
-
-              <p className="text-xs text-slate-400">
+              <h1 className="text-xl font-bold">SafeSpend</h1>
+              <p className="text-xs text-green-200">
                 Personal Finance Manager
               </p>
             </div>
           </Link>
 
-          {/* Navigation and Logout */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Menu */}
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-green-200">
+            Menu
+          </p>
 
-            <nav
-              aria-label="Main navigation"
-              className="flex flex-1 flex-wrap items-center gap-1 rounded-lg border border-slate-700/60 bg-[#07111f] p-1"
-            >
-              {navItems.map((item) => {
-                const isActive =
-                  pathname === item.href ||
-                  pathname.startsWith(item.href + "/");
+          <nav className="flex flex-row gap-2 md:flex-col">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-200 ${
-                      isActive
-                        ? "bg-emerald-500 text-[#07111f]"
-                        : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                    }`}
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </nav>
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex flex-1 items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition ${
+                    isActive
+                      ? "bg-white text-[#14532D]"
+                      : "text-green-100 hover:bg-[#0B3B20]"
+                  }`}
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
 
-            {/* Logout */}
+          {/* Logout */}
+          <div className="mt-6 md:mt-auto">
             <button
               onClick={handleLogout}
-              className="rounded-lg border border-red-400/30 px-3 py-2 text-sm font-semibold text-red-400 transition hover:border-red-400 hover:bg-red-500/10"
+              className="w-full rounded-lg border border-green-200/40 px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-[#0B3B20]"
             >
               Logout
             </button>
-
           </div>
-        </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">
-        {children}
-      </main>
+        </aside>
 
-    </div>
+        {/* Main Content */}
+        <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 md:ml-64 md:h-screen md:overflow-y-auto print:p-0">
+          <div className="mx-auto w-full max-w-6xl">
+            {children}
+          </div>
+        </main>
+
+      </div>
     </DemoDataProvider>
   );
 }

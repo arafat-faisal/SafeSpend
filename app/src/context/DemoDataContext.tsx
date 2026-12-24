@@ -71,6 +71,7 @@ type DemoDataType = {
   expenses: Expense[];
   budgets: Budget[];
   addExpense: (expense: Omit<Expense, "id">) => void;
+  updateExpense: (id: number, expense: Omit<Expense, "id">) => void;
   deleteExpense: (id: number) => void;
 };
 
@@ -87,6 +88,7 @@ export function DemoDataProvider({
   const [expenses, setExpenses] = useState(initialExpenses);
   const [budgets] = useState(initialBudgets);
 
+  // Add a new expense
   function addExpense(expense: Omit<Expense, "id">) {
     const newExpense = {
       ...expense,
@@ -99,6 +101,21 @@ export function DemoDataProvider({
     ]);
   }
 
+  // Update an existing expense
+  function updateExpense(
+    id: number,
+    updatedExpense: Omit<Expense, "id">
+  ) {
+    setExpenses((currentExpenses) =>
+      currentExpenses.map((expense) =>
+        expense.id === id
+          ? { ...updatedExpense, id }
+          : expense
+      )
+    );
+  }
+
+  // Delete an expense
   function deleteExpense(id: number) {
     setExpenses((currentExpenses) =>
       currentExpenses.filter((expense) => expense.id !== id)
@@ -111,6 +128,7 @@ export function DemoDataProvider({
         expenses,
         budgets,
         addExpense,
+        updateExpense,
         deleteExpense,
       }}
     >
