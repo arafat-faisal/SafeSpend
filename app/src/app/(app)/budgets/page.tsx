@@ -8,8 +8,14 @@ import {
 } from "@/lib/smartBudget";
 
 export default function BudgetsPage() {
-  const { budgets, expenses, budgetMonth, setBudgetMonth, updateBudget } =
-    useDemoData();
+  const {
+    budgets,
+    expenses,
+    categories,
+    budgetMonth,
+    setBudgetMonth,
+    updateBudget,
+  } = useDemoData();
 
   // Only store unsaved user edits per category; saved limits come directly from context
   const [draftLimits, setDraftLimits] = useState<Record<string, number>>({});
@@ -23,13 +29,47 @@ export default function BudgetsPage() {
   const [newCategoryLimit, setNewCategoryLimit] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
 
-  // Smart Budget Generator state
+  // Smart Budget Generator state (dynamic categories: include, exclude, or add new)
   const [monthlyIncome, setMonthlyIncome] = useState("");
   const [adaptToHistory, setAdaptToHistory] = useState(true);
+  const [excludedCategories, setExcludedCategories] = useState<string[]>([]);
+  const [extraPlannerCategories, setExtraPlannerCategories] = useState<string[]>([]);
+  const [plannerNewCategory, setPlannerNewCategory] = useState("");
+  const [recalcPromptCategory, setRecalcPromptCategory] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<SmartBudgetResult | null>(null);
   const [applyingAll, setApplyingAll] = useState(false);
   const [appliedAllFlash, setAppliedAllFlash] = useState(false);
   const [appliedMessage, setAppliedMessage] = useState("");
+
+  const plannerPool = Array.from(
+    new Set([...categories, ...extraPlannerCategories])
+  );
+  const selectedPlannerCategories = plannerPool.filter(
+    (c) => !excludedCategories.includes(c)
+  );
+
+  function togglePlannerCategory(category: string) {
+    setExcludedCategories((prev) => {
+      if (prev.includes(category)) {
+        return prev.filter((c) => c !== category);
+      }
+      // Always keep at least 1 category selected
+      if (selectedPlannerCategories.length <= 1) {
+        return prev;
+      }
+      return [...prev, category];
+    });
+  }
+
+  function handleAddPlannerCategory() {
+    const clean = plannerNewCategory.trim();
+    if (!clean) return;
+    if (!plannerPool.includes(clean)) {
+      setExtraPlannerCategories((prev) => [...prev, clean]);
+    }
+    setExcludedCategories((prev) => prev.filter((c) => c !== clean));
+    setPlannerNewCategory("");
+  }
 
   // Change a category's budget limit locally
   function updateLimit(index: number, value: string) {
@@ -61,7 +101,7 @@ export default function BudgetsPage() {
     setTimeout(() => setSavedIndex(null), 1500);
   }
 
-  // Create a custom category and save its monthly budget in Supabase
+  // Create a custom category and trigger smart recalculate offer
   async function handleAddCategory(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanName = newCategoryName.trim();
@@ -75,6 +115,10 @@ export default function BudgetsPage() {
       return;
     }
 
+    const isBrandNew = !categories.some(
+      (c) => c.toLowerCase() === cleanName.toLowerCase()
+    );
+
     setAddingCategory(true);
     const err = await updateBudget(cleanName, limitNum, budgetMonth);
     setAddingCategory(false);
@@ -84,21 +128,51 @@ export default function BudgetsPage() {
     }
     setNewCategoryName("");
     setNewCategoryLimit("");
+
+    // Include newly added category in smart planner and ask user if they want to recalculate
+    setExcludedCategories((prev) => prev.filter((c) => c !== cleanName));
+    if (isBrandNew) {
+      setRecalcPromptCategory(cleanName);
+    }
   }
 
-  // Run the Hybrid Tiered + Historical Blend algorithm
-  function handleGenerate(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function runSmartGeneration(overrideCategories?: string[]) {
     const income = Number(monthlyIncome);
     if (!income || income <= 0) {
       alert("Please enter a valid monthly income greater than 0.");
       return;
     }
+    const cats = overrideCategories ?? selectedPlannerCategories;
+    if (cats.length === 0) {
+      alert("Please select at least one category.");
+      return;
+    }
     setAppliedMessage("");
-    setSuggestion(generateSmartBudgets(income, expenses, adaptToHistory));
+    setSuggestion(generateSmartBudgets(income, cats, expenses, adaptToHistory));
   }
 
-  // Apply all 5 suggested category budgets to Supabase in one click
+  // Run the Hybrid Tiered + Historical Blend algorithm
+  function handleGenerate(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setRecalcPromptCategory(null);
+    runSmartGeneration();
+  }
+
+  function handleConfirmRecalculate() {
+    if (!recalcPromptCategory) return;
+    const updatedCats = Array.from(
+      new Set([...selectedPlannerCategories, recalcPromptCategory])
+    );
+    const income = Number(monthlyIncome);
+    if (!income || income <= 0) {
+      alert("Please enter your monthly income to recalculate smart budgets.");
+      return;
+    }
+    runSmartGeneration(updatedCats);
+    setRecalcPromptCategory(null);
+  }
+
+  // Apply all suggested category budgets to Supabase in one click
   async function handleApplyAll() {
     if (!suggestion) return;
     setApplyingAll(true);
@@ -117,9 +191,12 @@ export default function BudgetsPage() {
     }
 
     setDraftLimits({});
+    setExtraPlannerCategories([]);
     setApplyingAll(false);
     setAppliedAllFlash(true);
-    setAppliedMessage(`All 5 smart budgets saved for ${budgetMonth}!`);
+    setAppliedMessage(
+      `Saved ${suggestion.suggestions.length} smart budgets for ${budgetMonth}!`
+    );
     setTimeout(() => setAppliedAllFlash(false), 1500);
   }
 
@@ -229,6 +306,61 @@ export default function BudgetsPage() {
           Adapt to my past spending (70% income tier + 30% spending history)
         </label>
 
+        {/* Clear category selector: toggle existing categories or add a new one */}
+        <div className="mt-4 rounded-xl bg-white/10 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-white">
+              Categories to include ({selectedPlannerCategories.length} selected)
+            </p>
+            <p className="text-[11px] text-white/75">
+              Click to include/remove, or add a new category below
+            </p>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {plannerPool.map((cat) => {
+              const isSelected = !excludedCategories.includes(cat);
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => togglePlannerCategory(cat)}
+                  className={`min-h-[36px] rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                    isSelected
+                      ? "bg-white text-[#14532D] shadow-sm"
+                      : "border border-white/30 bg-transparent text-white/70 hover:bg-white/10"
+                  }`}
+                >
+                  {isSelected ? `✓ ${cat}` : `+ ${cat}`}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={plannerNewCategory}
+              onChange={(e) => setPlannerNewCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddPlannerCategory();
+                }
+              }}
+              placeholder="Add category to plan (e.g. Rent)"
+              className="min-h-[38px] w-56 rounded-lg border border-white/25 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 outline-none placeholder:text-gray-400"
+            />
+            <button
+              type="button"
+              onClick={handleAddPlannerCategory}
+              className="min-h-[38px] rounded-lg border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+            >
+              + Add to Plan
+            </button>
+          </div>
+        </div>
+
         {/* Preview of generated suggestions */}
         {suggestion && (
           <div className="animate-fade-in-up mt-5 rounded-xl bg-white p-5 text-gray-900">
@@ -263,7 +395,7 @@ export default function BudgetsPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {suggestion.suggestions.map((item) => (
                 <div
                   key={item.category}
@@ -328,6 +460,47 @@ export default function BudgetsPage() {
             </button>
           </form>
         </div>
+
+        {/* Smart trigger when a new category is added manually */}
+        {recalcPromptCategory && (
+          <div className="animate-fade-in-up mb-5 flex flex-col justify-between gap-3 rounded-xl border border-[#267044]/30 bg-[#EAF2EC] p-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-semibold text-[#14532D]">
+                You added &ldquo;{recalcPromptCategory}&rdquo;. Recalculate your smart budgets to include it?
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Smart Budget can rebalance all selected categories for {budgetMonth || "this month"}.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(!monthlyIncome || Number(monthlyIncome) <= 0) && (
+                <input
+                  type="number"
+                  min="1"
+                  value={monthlyIncome}
+                  onChange={(e) => setMonthlyIncome(e.target.value)}
+                  placeholder="Monthly income (৳)"
+                  className="min-h-[38px] w-40 rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 outline-none focus:border-[#267044]"
+                />
+              )}
+              <button
+                type="button"
+                onClick={handleConfirmRecalculate}
+                className="min-h-[38px] rounded-lg bg-[#14532D] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0B3B20]"
+              >
+                Yes, Recalculate
+              </button>
+              <button
+                type="button"
+                onClick={() => setRecalcPromptCategory(null)}
+                className="min-h-[38px] rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              >
+                No thanks
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="space-y-4">
           {budgets.map((budget, index) => {

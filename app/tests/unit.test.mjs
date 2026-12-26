@@ -76,3 +76,15 @@ test("new user empty budget state has zero total and never fakes 17000", () => {
   const total = newUserBudgets.reduce((s, b) => s + b.limit, 0);
   assert.equal(total, 0);
 });
+
+test("smart budget respects custom/added/removed categories without hardcoded 5-only lock", async () => {
+  const { generateSmartBudgets } = await import("../src/lib/smartBudget.ts");
+  const result = generateSmartBudgets(50000, ["Food", "Healthcare", "Rent"], [], false);
+  assert.equal(result.suggestions.length, 3);
+  assert.deepEqual(
+    result.suggestions.map((s) => s.category),
+    ["Food", "Healthcare", "Rent"]
+  );
+  const weightSum = result.suggestions.reduce((sum, s) => sum + s.weightPct, 0);
+  assert.ok(weightSum >= 99 && weightSum <= 101);
+});
