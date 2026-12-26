@@ -274,9 +274,10 @@ export default function BudgetsPage() {
                       <input
                         type="number"
                         min="1"
+                        placeholder="Set limit"
                         value={limit === 0 ? "" : limit}
                         onChange={(e) => updateLimit(index, e.target.value)}
-                        className="min-h-[44px] w-32 rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-right font-semibold tabular-nums text-emerald-950 outline-none focus:border-[#267044] md:min-h-[38px]"
+                        className="min-h-[44px] w-32 rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-right font-semibold tabular-nums text-emerald-950 outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-[#267044] md:min-h-[38px]"
                       />
                       <button
                         type="button"
@@ -317,13 +318,25 @@ export default function BudgetsPage() {
                 {/* Remaining amount */}
                 <div className="mt-3 flex flex-col justify-between gap-2 text-sm sm:flex-row">
                   <p className="text-gray-600">
-                    {Math.round((spent / (limit || 1)) * 100)}% used
+                    {limit > 0
+                      ? `${Math.round((spent / limit) * 100)}% used`
+                      : "No budget set"}
                   </p>
 
-                  <p className={isOverBudget ? "font-semibold text-red-600" : "font-semibold text-[#267044]"}>
-                    {isOverBudget
-                      ? `৳${Math.abs(remaining).toLocaleString("en-BD")} over budget`
-                      : `৳${remaining.toLocaleString("en-BD")} remaining`}
+                  <p
+                    className={
+                      limit <= 0
+                        ? "font-medium text-slate-500"
+                        : isOverBudget
+                          ? "font-semibold text-red-600"
+                          : "font-semibold text-[#267044]"
+                    }
+                  >
+                    {limit <= 0
+                      ? "Enter a limit above or use Smart Budget Generator"
+                      : isOverBudget
+                        ? `৳${Math.abs(remaining).toLocaleString("en-BD")} over budget`
+                        : `৳${remaining.toLocaleString("en-BD")} remaining`}
                   </p>
                 </div>
               </div>

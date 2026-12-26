@@ -193,13 +193,23 @@ export default function DashboardPage() {
           <h2
             className={
               "mt-1.5 text-2xl font-bold tabular-nums " +
-              (remaining >= 0 ? "text-[#267044]" : "text-red-600")
+              (totalBudget === 0
+                ? "text-slate-700"
+                : remaining >= 0
+                  ? "text-[#267044]"
+                  : "text-red-600")
             }
           >
-            ৳{remaining.toLocaleString("en-BD")}
+            {totalBudget === 0
+              ? "৳0"
+              : `৳${remaining.toLocaleString("en-BD")}`}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            {remaining >= 0 ? "Budget left" : "Over monthly budget"}
+            {totalBudget === 0
+              ? "No budget set yet"
+              : remaining >= 0
+                ? "Budget left"
+                : "Over monthly budget"}
           </p>
         </div>
       </div>
@@ -227,12 +237,18 @@ export default function DashboardPage() {
               <p
                 className={
                   "mt-1.5 text-xs font-semibold " +
-                  (projectedMonthTotal > totalBudget ? "text-red-600" : "text-[#267044]")
+                  (totalBudget === 0
+                    ? "text-slate-500"
+                    : projectedMonthTotal > totalBudget
+                      ? "text-red-600"
+                      : "text-[#267044]")
                 }
               >
-                {projectedMonthTotal > totalBudget
-                  ? "Likely to exceed monthly budget"
-                  : "On track to stay within budget"}
+                {totalBudget === 0
+                  ? "Set category budgets on /budgets to compare against a limit."
+                  : projectedMonthTotal > totalBudget
+                    ? "Likely to exceed monthly budget"
+                    : "On track to stay within budget"}
               </p>
             </>
           )}

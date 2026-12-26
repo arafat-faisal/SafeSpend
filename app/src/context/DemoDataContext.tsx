@@ -25,12 +25,14 @@ export type Budget = {
   limit: number;
 };
 
-const defaultBudgets: Budget[] = [
-  { category: "Food", limit: 5000 },
-  { category: "Transport", limit: 3000 },
-  { category: "Shopping", limit: 4000 },
-  { category: "Bills", limit: 3000 },
-  { category: "Entertainment", limit: 2000 },
+// Every new account starts with ৳0 limits until the user sets real budgets
+// (or applies suggestions from the Smart Budget Generator on /budgets).
+const emptyBudgets: Budget[] = [
+  { category: "Food", limit: 0 },
+  { category: "Transport", limit: 0 },
+  { category: "Shopping", limit: 0 },
+  { category: "Bills", limit: 0 },
+  { category: "Entertainment", limit: 0 },
 ];
 
 function getCurrentMonth() {
@@ -41,6 +43,8 @@ function getCurrentMonth() {
 type DemoDataType = {
   expenses: Expense[];
   budgets: Budget[];
+  isLoading: boolean;
+  loadError: string | null;
   addExpense: (expense: Omit<Expense, "id">) => Promise<string | null>;
   updateExpense: (id: string | number, expense: Omit<Expense, "id">) => Promise<string | null>;
   deleteExpense: (id: string | number) => Promise<string | null>;
@@ -51,19 +55,31 @@ const DemoDataContext = createContext<DemoDataType | undefined>(undefined);
 
 export function DemoDataProvider({ children }: { children: React.ReactNode }) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [budgets, setBudgets] = useState<Budget[]>(defaultBudgets);
+  const [budgets, setBudgets] = useState<Budget[]>(emptyBudgets);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+
     async function loadData() {
+      setIsLoading(true);
+      setLoadError(null);
       const month = getCurrentMonth();
-      const [{ data: expData }, { data: budData }] = await Promise.all([
+      const [expRes, budRes] = await Promise.all([
         fetchExpenses(),
         fetchBudgets(month),
       ]);
 
-      if (expData) {
+      if (!active) return;
+
+      if (expRes.error || budRes.error) {
+        setLoadError(expRes.error?.message || budRes.error?.message || "Failed to load data.");
+      }
+
+      if (expRes.data) {
         setExpenses(
-          expData.map((e) => ({
+          expRes.data.map((e) => ({
             id: e.id,
             title: e.title,
             category: e.category,
@@ -73,17 +89,25 @@ export function DemoDataProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
-      if (budData && budData.length > 0) {
+      // Only show saved Supabase limits; unsaved categories stay at ৳0 (never fake ৳17,000)
+      if (budRes.data) {
         setBudgets(
-          defaultBudgets.map((def) => {
-            const match = budData.find((b) => b.category === def.category);
-            return match ? { category: match.category, limit: Number(match.limit_amount) } : def;
+          emptyBudgets.map((def) => {
+            const match = budRes.data.find((b) => b.category === def.category);
+            return match
+              ? { category: match.category, limit: Number(match.limit_amount) }
+              : def;
           })
         );
       }
+
+      setIsLoading(false);
     }
 
     loadData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function addExpense(expense: Omit<Expense, "id">) {
@@ -152,7 +176,16 @@ export function DemoDataProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <DemoDataContext.Provider
-      value={{ expenses, budgets, addExpense, updateExpense, deleteExpense, updateBudget }}
+      value={{
+        expenses,
+        budgets,
+        isLoading,
+        loadError,
+        addExpense,
+        updateExpense,
+        deleteExpense,
+        updateBudget,
+      }}
     >
       {children}
     </DemoDataContext.Provider>
