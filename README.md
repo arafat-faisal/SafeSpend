@@ -2,6 +2,8 @@
 
 **Proactive Expense Tracker with Budget Threshold Alerts (BDT ৳)**
 
+**Live Demo:** [https://safespend-three.vercel.app](https://safespend-three.vercel.app)
+
 SafeSpend is a full-stack personal finance web application developed for the **Software Engineering Laboratory (Course Code: 06133230)** at Eastern University. It helps users track daily expenses, plan smart income-based budgets, receive proactive 80% and 100% threshold alerts, forecast monthly spending, and export clean PDF reports.
 
 ---
@@ -108,7 +110,7 @@ SafeSpend/
 ## Documentation & QA Links
 
 - **Project Proposal:** [docs/proposal/Project_Proposal_SEL_FALL_2026.pdf](docs/proposal/Project_Proposal_SEL_FALL_2026.pdf)
-- **Presentation Slides:** [docs/presentation/](docs/presentation/)
+- **Presentation Slides:** [docs/presentation/SafeSpend-Final-Presentation.pptx](docs/presentation/SafeSpend-Final-Presentation.pptx) ([docs/presentation/](docs/presentation/))
 - **Meeting Notes:** [docs/meetings/Meeting_12-5-2026.txt](docs/meetings/Meeting_12-5-2026.txt)
 - **Manual QA Report:** [docs/qa/manual-qa-report.md](docs/qa/manual-qa-report.md)
 - **Test Case Docs:** [Auth](docs/qa/auth-test-cases.md) · [Expenses](docs/qa/expense-test-cases.md) · [Budgets](docs/qa/budget-test-cases.md) · [Dashboard](docs/qa/dashboard-test-cases.md) · [Monthly Report](docs/qa/monthly-report-test-cases.md)
