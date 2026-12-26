@@ -77,13 +77,6 @@ export default function Home() {
               Get Started Free
               <ArrowRight className="h-4 w-4" />
             </Link>
-
-            <Link
-              href="/login"
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-emerald-950/15 bg-white px-6 py-2.5 text-sm font-semibold text-[#14532D] shadow-sm transition-all duration-150 hover:bg-[#F5F9F6] active:scale-[0.98] md:min-h-[42px]"
-            >
-              Sign In
-            </Link>
           </div>
         </div>
 
