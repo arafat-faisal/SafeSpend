@@ -112,14 +112,14 @@ export default function ExpensesPage() {
 
         <button
           onClick={showForm ? handleCancel : openAddForm}
-          className="rounded-xl bg-[#14532D] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0B3B20]"
+          className="min-h-[44px] rounded-xl bg-[#14532D] px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98]"
         >
           {showForm ? "Cancel" : "+ Add Expense"}
         </button>
       </div>
 
       {/* Summary card */}
-      <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
+      <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
         <p className="text-sm font-medium text-gray-500">
           Total Expenses
         </p>
