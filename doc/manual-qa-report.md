@@ -17,7 +17,7 @@ Role: Software Testing and Reports Generation
 | Test ID | Test Scenario | Expected Result | Actual Result | Status |
 |---------|---------------|-----------------|---------------|--------|
 | QA-001 | Open landing page | Landing page loads correctly | Landing page displayed successfully | PASS |
-| QA-002 | Click Get Started | Navigate to login or signup page | Button does nothing | FAIL |
+| QA-002 | Click Get Started | Navigate to login or signup page | Fixed: navigates to `/signup` (and Log In link navigates to `/login`) | FIXED |
 
 ## Bug Reports
 
@@ -29,7 +29,7 @@ Role: Software Testing and Reports Generation
 
 **Priority:** High
 
-**Status:** Open
+**Status:** Fixed (PR: `fix/landing-get-started` — Get Started linked to `/signup`, Log In linked to `/login`)
 
 **Assigned To:** Frontend Developer
 
