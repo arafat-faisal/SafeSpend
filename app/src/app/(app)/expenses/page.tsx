@@ -44,7 +44,7 @@ export default function ExpensesPage() {
   }
 
   // Save a new or edited expense
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!title.trim() || !amount || Number(amount) <= 0 || !date) {
@@ -59,10 +59,14 @@ export default function ExpensesPage() {
       date,
     };
 
-    if (editingId !== null) {
-      updateExpense(editingId, expenseData);
-    } else {
-      addExpense(expenseData);
+    const err =
+      editingId !== null
+        ? await updateExpense(editingId, expenseData)
+        : await addExpense(expenseData);
+
+    if (err) {
+      alert(err);
+      return;
     }
 
     setShowForm(false);
@@ -254,9 +258,10 @@ export default function ExpensesPage() {
                   </button>
 
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       if (window.confirm("Delete this expense?")) {
-                        deleteExpense(expense.id);
+                        const err = await deleteExpense(expense.id);
+                        if (err) alert(err);
                       }
                     }}
                     className="text-sm font-semibold text-red-600 hover:text-red-800"

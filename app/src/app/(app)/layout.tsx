@@ -2,8 +2,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { DemoDataProvider } from "@/context/DemoDataContext";
+import { signOut } from "@/lib/supabase/auth";
 
 export default function AppLayout({
   children,
@@ -11,6 +12,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: "▦" },
@@ -19,8 +21,10 @@ export default function AppLayout({
     { name: "Reports", href: "/reports", icon: "▤" },
   ];
 
-  function handleLogout() {
-    window.location.href = "/login";
+  async function handleLogout() {
+    await signOut();
+    router.push("/login");
+    router.refresh();
   }
 
   return (

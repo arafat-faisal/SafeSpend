@@ -1,22 +1,40 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDemoData } from "@/context/DemoDataContext";
 
 export default function BudgetsPage() {
-  const { budgets, expenses } = useDemoData();
+  const { budgets, expenses, updateBudget } = useDemoData();
 
   const [limits, setLimits] = useState(
     budgets.map((budget) => budget.limit)
   );
+  const [savedIndex, setSavedIndex] = useState<number | null>(null);
 
-  // Change a category's budget limit
- function updateLimit(index: number, value: string) {
-  const newLimits = [...limits];
-  newLimits[index] = value === "" ? 0 : Number(value);
-  setLimits(newLimits);
-}
+  useEffect(() => {
+    setLimits(budgets.map((budget) => budget.limit));
+  }, [budgets]);
+
+  // Change a category's budget limit locally
+  function updateLimit(index: number, value: string) {
+    const newLimits = [...limits];
+    newLimits[index] = value === "" ? 0 : Number(value);
+    setLimits(newLimits);
+  }
+
+  // Persist a category's budget limit to Supabase
+  async function saveCategoryBudget(index: number, category: string) {
+    const limit = limits[index];
+    if (limit <= 0) return;
+    const err = await updateBudget(category, limit);
+    if (err) {
+      alert(err);
+      return;
+    }
+    setSavedIndex(index);
+    setTimeout(() => setSavedIndex(null), 1500);
+  }
 
   // Calculate total budget and spending
   const totalBudget = limits.reduce(
@@ -115,13 +133,22 @@ export default function BudgetsPage() {
                       Budget Limit
                     </label>
 
-                    <input
-                      type="number"
-                      min="1"
-                      value={limit === 0 ? "" : limit}
-                      onChange={(e) => updateLimit(index, e.target.value)}
-                      className="mt-1 w-36 rounded-lg border border-[#C9DDCE] bg-white px-3 py-2 text-right font-semibold text-gray-900 outline-none focus:border-[#267044]"
-                    />
+                    <div className="mt-1 flex items-center justify-end gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        value={limit === 0 ? "" : limit}
+                        onChange={(e) => updateLimit(index, e.target.value)}
+                        className="w-36 rounded-lg border border-[#C9DDCE] bg-white px-3 py-2 text-right font-semibold text-gray-900 outline-none focus:border-[#267044]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveCategoryBudget(index, budget.category)}
+                        className="rounded-lg bg-[#14532D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0B3B20]"
+                      >
+                        {savedIndex === index ? "Saved!" : "Save"}
+                      </button>
+                    </div>
                   </div>
 
                 </div>

@@ -4,13 +4,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signIn } from "@/lib/supabase/auth";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -24,8 +26,17 @@ export default function LoginPage() {
       return;
     }
 
-    // Frontend demonstration only.
+    setLoading(true);
+    const { error: authError } = await signIn(email, password);
+    setLoading(false);
+
+    if (authError) {
+      setError(authError.message);
+      return;
+    }
+
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -220,9 +231,10 @@ export default function LoginPage() {
               {/* Login Button */}
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] py-3 text-sm font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.99]"
+                disabled={loading}
+                className="w-full rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] py-3 text-sm font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.99] disabled:opacity-60"
               >
-                Sign In
+                {loading ? "Signing In..." : "Sign In"}
               </button>
 
             </form>

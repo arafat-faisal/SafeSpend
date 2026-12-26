@@ -4,14 +4,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signUp } from "@/lib/supabase/auth";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  function handleSignup(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSignup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -37,7 +39,15 @@ export default function SignupPage() {
       return;
     }
 
-    // Frontend demonstration only.
+    setLoading(true);
+    const { error: authError } = await signUp(email, password, name);
+    setLoading(false);
+
+    if (authError) {
+      setError(authError.message);
+      return;
+    }
+
     router.push("/login");
   }
 
@@ -265,9 +275,10 @@ export default function SignupPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="mt-1 w-full rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] py-3 text-sm font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.99]"
+                disabled={loading}
+                className="mt-1 w-full rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] py-3 text-sm font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.99] disabled:opacity-60"
               >
-                Create Account
+                {loading ? "Creating Account..." : "Create Account"}
               </button>
 
             </form>
