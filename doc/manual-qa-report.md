@@ -30,19 +30,38 @@ For authenticated E2E coverage, set `TEST_EMAIL` and `TEST_PASSWORD` in the loca
 
 ## Execution results
 
-**Not yet executed in this GitHub-connected session.** The repository was inspected and the test files/scripts were added remotely, but this session does not have the project's local runtime, installed dependencies, Supabase environment, or a running development server. No PASS/FAIL result is claimed.
+**Execution date:** 2026-12-26
 
-| Suite | Status | Notes |
+All three automated test suites were executed locally.
+
+| Suite | Status | Results |
 |---|---|---|
-| Unit tests | NOT RUN | Run `npm run test:unit` |
-| HTTP smoke tests | NOT RUN | Requires app running with valid local Supabase environment |
-| Playwright E2E | NOT RUN | Requires installed browser; authenticated case also requires TEST_EMAIL and TEST_PASSWORD |
+| Unit tests | PASS | 13 passed, 0 failed |
+| HTTP smoke tests | PASS | 7 passed, 0 failed |
+| Playwright E2E | PASS | 4 passed, 0 failed, 0 skipped |
+| **Total** | **PASS** | **24 passed, 0 failed, 0 skipped** |
+
+### Actual commands executed
+
+```powershell
+npm run test:unit
+npm run test:smoke
+npm run test:e2e
+```
+
+### Execution notes
+
+- Supabase environment variables were configured locally in `app/.env.local`.
+- Chromium was installed using `npx playwright install chromium`.
+- Authenticated E2E navigation was tested using a dedicated test account.
+- No credentials or `.env.local` files should be committed.
+
 
 ## Follow-up before merge
 
-1. Run `npm install` in `app` to install Playwright and refresh `package-lock.json`.
-2. Execute all three suites locally and record the actual console output and PASS/FAIL counts here.
-3. Investigate and fix any failures, then update this report with observed results.
+1. Review all test files and the updated package lockfile.
+2. Confirm no secrets or `.env.local` files are included in the branch.
+3. Review the pull request and obtain approval before merging.
 4. Confirm no secrets or `.env.local` files are included in the branch.
 
 ## Existing known issue
