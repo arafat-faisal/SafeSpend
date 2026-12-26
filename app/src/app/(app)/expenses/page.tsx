@@ -17,6 +17,17 @@ export default function ExpensesPage() {
   const [date, setDate] = useState(
     "2026-12-24"
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterCategory, setFilterCategory] = useState("All");
+
+  const filteredExpenses = expenses.filter((expense) => {
+    const matchesSearch = expense.title
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase());
+    const matchesCategory =
+      filterCategory === "All" || expense.category === filterCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const totalExpenses = expenses.reduce(
     (total, expense) => total + expense.amount,
@@ -220,17 +231,44 @@ export default function ExpensesPage() {
 
       {/* Expense list */}
       <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
-        <h2 className="mb-5 text-xl font-bold text-gray-900">
-          Recent Transactions
-        </h2>
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <h2 className="text-xl font-bold text-gray-900">
+            Recent Transactions
+          </h2>
 
-        {expenses.length === 0 ? (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search expenses..."
+              className="rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
+            />
+
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
+            >
+              <option value="All">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+            </select>
+          </div>
+        </div>
+
+        {filteredExpenses.length === 0 ? (
           <p className="py-8 text-center text-sm text-gray-500">
-            No expenses yet. Add your first expense!
+            {expenses.length === 0
+              ? "No expenses yet. Add your first expense!"
+              : "No matching expenses found."}
           </p>
         ) : (
           <div className="space-y-3">
-            {expenses.map((expense) => (
+            {filteredExpenses.map((expense) => (
               <div
                 key={expense.id}
                 className="flex flex-col justify-between gap-3 rounded-xl border border-[#C9DDCE] bg-[#EAF2EC] p-4 sm:flex-row sm:items-center"
