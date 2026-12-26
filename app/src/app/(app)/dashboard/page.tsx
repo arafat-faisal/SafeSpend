@@ -44,13 +44,28 @@ export default function DashboardPage() {
   }
 
   // Current month spending prediction (Proposal Section 7.6)
-  const today = new Date();
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  const daysPassed = Math.max(today.getDate(), 1);
-  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-  const currentMonthSpent = expenses
-    .filter((e) => e.date.startsWith(currentMonth))
-    .reduce((sum, e) => sum + e.amount, 0);
+  // Computed inside useEffect so Next.js prerendering stays deterministic
+  const [monthInfo, setMonthInfo] = useState({
+    currentMonth: "",
+    daysPassed: 1,
+    daysInMonth: 30,
+  });
+
+  useEffect(() => {
+    const today = new Date();
+    setMonthInfo({
+      currentMonth: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`,
+      daysPassed: Math.max(today.getDate(), 1),
+      daysInMonth: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(),
+    });
+  }, []);
+
+  const { currentMonth, daysPassed, daysInMonth } = monthInfo;
+  const currentMonthSpent = currentMonth
+    ? expenses
+        .filter((e) => e.date.startsWith(currentMonth))
+        .reduce((sum, e) => sum + e.amount, 0)
+    : 0;
   const dailyAvg = currentMonthSpent / daysPassed;
   const projectedMonthTotal = Math.round(dailyAvg * daysInMonth);
 
