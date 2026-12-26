@@ -154,7 +154,7 @@ export default function SignupPage() {
               </div>
 
               <p className="mt-2 text-xs text-white/70">
-                You're doing great! Keep saving.
+                You&apos;re doing great! Keep saving.
               </p>
             </div>
 

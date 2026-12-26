@@ -30,21 +30,24 @@ export default function DashboardPage() {
   const [selectedMonth, setSelectedMonth] = useState("");
 
   useEffect(() => {
-    const today = new Date();
-    const ym = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-    setMonthInfo({
-      currentMonth: ym,
-      daysPassed: Math.max(today.getDate(), 1),
-      daysInMonth: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(),
-    });
-    setSelectedMonth(ym);
+    const timer = setTimeout(() => {
+      const today = new Date();
+      const ym = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+      setMonthInfo({
+        currentMonth: ym,
+        daysPassed: Math.max(today.getDate(), 1),
+        daysInMonth: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(),
+      });
+      setSelectedMonth(ym);
 
-    try {
-      const saved = localStorage.getItem("safespend_read_alerts");
-      if (saved) setReadAlerts(JSON.parse(saved));
-    } catch {
-      // Ignore storage errors
-    }
+      try {
+        const saved = localStorage.getItem("safespend_read_alerts");
+        if (saved) setReadAlerts(JSON.parse(saved));
+      } catch {
+        // Ignore storage errors
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   function markAlertRead(id: string) {

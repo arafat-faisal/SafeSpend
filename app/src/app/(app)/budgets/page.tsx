@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDemoData } from "@/context/DemoDataContext";
 import {
   generateSmartBudgets,
@@ -10,8 +10,10 @@ import {
 export default function BudgetsPage() {
   const { budgets, expenses, updateBudget } = useDemoData();
 
-  const [limits, setLimits] = useState(
-    budgets.map((budget) => budget.limit)
+  // Only store unsaved user edits per category; saved limits come directly from context
+  const [draftLimits, setDraftLimits] = useState<Record<string, number>>({});
+  const limits = budgets.map((b) =>
+    b.category in draftLimits ? draftLimits[b.category] : b.limit
   );
   const [savedIndex, setSavedIndex] = useState<number | null>(null);
 
@@ -23,15 +25,13 @@ export default function BudgetsPage() {
   const [appliedAllFlash, setAppliedAllFlash] = useState(false);
   const [appliedMessage, setAppliedMessage] = useState("");
 
-  useEffect(() => {
-    setLimits(budgets.map((budget) => budget.limit));
-  }, [budgets]);
-
   // Change a category's budget limit locally
   function updateLimit(index: number, value: string) {
-    const newLimits = [...limits];
-    newLimits[index] = value === "" ? 0 : Number(value);
-    setLimits(newLimits);
+    const category = budgets[index].category;
+    setDraftLimits((prev) => ({
+      ...prev,
+      [category]: value === "" ? 0 : Number(value),
+    }));
   }
 
   // Persist a single category's budget limit to Supabase
@@ -43,6 +43,11 @@ export default function BudgetsPage() {
       alert(err);
       return;
     }
+    setDraftLimits((prev) => {
+      const next = { ...prev };
+      delete next[category];
+      return next;
+    });
     setSavedIndex(index);
     setTimeout(() => setSavedIndex(null), 1500);
   }
@@ -69,13 +74,15 @@ export default function BudgetsPage() {
       if (item.limit > 0) {
         const err = await updateBudget(item.category, item.limit);
         if (err) {
-          setApplyingAll(false);
+          setDraftLimits({});
+    setApplyingAll(false);
           alert(`Could not save ${item.category}: ${err}`);
           return;
         }
       }
     }
 
+    setDraftLimits({});
     setApplyingAll(false);
     setAppliedAllFlash(true);
     setAppliedMessage("All 5 smart budgets have been saved!");
