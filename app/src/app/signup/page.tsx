@@ -316,7 +316,7 @@ export default function SignupPage() {
                 href="/login"
                 className="inline-flex min-h-[44px] items-center font-semibold text-[#267044] hover:text-[#14532D] hover:underline"
               >
-                Log In
+                Sign In
               </Link>
             </p>
 
