@@ -18,7 +18,7 @@ import {
 } from "recharts";
 
 export default function DashboardPage() {
-  const { expenses, budgets } = useDemoData();
+  const { expenses, budgets, budgetMonth, setBudgetMonth } = useDemoData();
   const [readAlerts, setReadAlerts] = useState<string[]>([]);
 
   // Active month state (loaded inside useEffect so Next.js prerender stays deterministic)
@@ -27,7 +27,7 @@ export default function DashboardPage() {
     daysPassed: 1,
     daysInMonth: 30,
   });
-  const [selectedMonth, setSelectedMonth] = useState("");
+  const selectedMonth = budgetMonth || monthInfo.currentMonth;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -38,7 +38,6 @@ export default function DashboardPage() {
         daysPassed: Math.max(today.getDate(), 1),
         daysInMonth: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(),
       });
-      setSelectedMonth(ym);
 
       try {
         const saved = localStorage.getItem("safespend_read_alerts");
@@ -163,7 +162,7 @@ export default function DashboardPage() {
             id="dash-month"
             type="month"
             value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
+            onChange={(e) => setBudgetMonth(e.target.value)}
             className="min-h-[44px] rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 outline-none focus:border-[#267044] md:min-h-[38px]"
           />
         </div>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useDemoData } from "@/context/DemoDataContext";
 
 export default function ExpensesPage() {
-  const { expenses, addExpense, updateExpense, deleteExpense } =
+  const { expenses, categories, addExpense, updateExpense, deleteExpense } =
     useDemoData();
 
   const [showForm, setShowForm] = useState(false);
@@ -13,6 +13,7 @@ export default function ExpensesPage() {
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Food");
+  const [customCategory, setCustomCategory] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -36,7 +37,8 @@ export default function ExpensesPage() {
   function openAddForm() {
     setEditingId(null);
     setTitle("");
-    setCategory("Food");
+    setCategory(categories[0] || "Food");
+    setCustomCategory("");
     setAmount("");
     setDate(new Date().toLocaleDateString("en-CA"));
     setShowForm(true);
@@ -47,6 +49,7 @@ export default function ExpensesPage() {
     setEditingId(expense.id);
     setTitle(expense.title);
     setCategory(expense.category);
+    setCustomCategory("");
     setAmount(String(expense.amount));
     setDate(expense.date);
     setShowForm(true);
@@ -56,14 +59,17 @@ export default function ExpensesPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!title.trim() || !amount || Number(amount) <= 0 || !date) {
+    const finalCategory =
+      category === "__custom__" ? customCategory.trim() : category;
+
+    if (!title.trim() || !finalCategory || !amount || Number(amount) <= 0 || !date) {
       alert("Please enter valid expense details.");
       return;
     }
 
     const expenseData = {
       title: title.trim(),
-      category,
+      category: finalCategory,
       amount: Number(amount),
       date,
     };
@@ -166,12 +172,24 @@ export default function ExpensesPage() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-3 text-gray-900 outline-none focus:border-[#267044]"
               >
-                <option>Food</option>
-                <option>Transport</option>
-                <option>Shopping</option>
-                <option>Bills</option>
-                <option>Entertainment</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+                <option value="__custom__">+ Custom Category...</option>
               </select>
+
+              {category === "__custom__" && (
+                <input
+                  type="text"
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="Enter new category name"
+                  required
+                  className="mt-2 w-full rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-[#267044]"
+                />
+              )}
             </div>
 
             <div>
@@ -246,11 +264,11 @@ export default function ExpensesPage() {
               className="min-h-[44px] rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
             >
               <option value="All">All Categories</option>
-              <option value="Food">Food</option>
-              <option value="Transport">Transport</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Bills">Bills</option>
-              <option value="Entertainment">Entertainment</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
           </div>
         </div>
