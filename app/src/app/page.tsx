@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -13,9 +14,21 @@ export default function Home() {
         of your spending.
       </p>
 
-      <button className="rounded-lg bg-emerald-500 px-8 py-3 font-semibold text-slate-950 hover:bg-emerald-400 transition">
-        Get Started
-      </button>
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <Link
+          href="/signup"
+          className="rounded-lg bg-emerald-500 px-8 py-3 font-semibold text-slate-950 hover:bg-emerald-400 transition"
+        >
+          Get Started
+        </Link>
+
+        <Link
+          href="/login"
+          className="rounded-lg border border-emerald-500/40 px-8 py-3 font-semibold text-emerald-400 hover:bg-emerald-500/10 transition"
+        >
+          Log In
+        </Link>
+      </div>
 
     </main>
   );
