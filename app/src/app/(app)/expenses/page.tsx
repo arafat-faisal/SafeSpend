@@ -9,7 +9,7 @@ export default function ExpensesPage() {
     useDemoData();
 
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | number | null>(null);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Food");

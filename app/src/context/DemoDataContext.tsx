@@ -1,64 +1,28 @@
-
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import {
+  getExpenses as fetchExpenses,
+  addExpense as insertExpense,
+  updateExpense as patchExpense,
+  deleteExpense as removeExpense,
+} from "@/lib/supabase/expenses";
+import { getBudgets as fetchBudgets } from "@/lib/supabase/budgets";
 
-// 1. Expense data structure
 export type Expense = {
-  id: number;
+  id: string | number;
   title: string;
   category: string;
   amount: number;
   date: string;
 };
 
-// 2. Budget data structure
 export type Budget = {
   category: string;
   limit: number;
 };
 
-// 3. Sample expenses
-const initialExpenses: Expense[] = [
-  {
-    id: 1,
-    title: "Lunch",
-    category: "Food",
-    amount: 250,
-    date: "2026-12-17",
-  },
-  {
-    id: 2,
-    title: "Bus fare",
-    category: "Transport",
-    amount: 80,
-    date: "2026-12-16",
-  },
-  {
-    id: 3,
-    title: "Groceries",
-    category: "Shopping",
-    amount: 1200,
-    date: "2026-12-15",
-  },
-  {
-    id: 4,
-    title: "Mobile recharge",
-    category: "Bills",
-    amount: 200,
-    date: "2026-12-14",
-  },
-  {
-    id: 5,
-    title: "Coffee",
-    category: "Food",
-    amount: 150,
-    date: "2026-12-13",
-  },
-];
-
-// 4. Sample budgets
-const initialBudgets: Budget[] = [
+const defaultBudgets: Budget[] = [
   { category: "Food", limit: 5000 },
   { category: "Transport", limit: 3000 },
   { category: "Shopping", limit: 4000 },
@@ -66,86 +30,107 @@ const initialBudgets: Budget[] = [
   { category: "Entertainment", limit: 2000 },
 ];
 
-// 5. Shared data structure
 type DemoDataType = {
   expenses: Expense[];
   budgets: Budget[];
-  addExpense: (expense: Omit<Expense, "id">) => void;
-  updateExpense: (id: number, expense: Omit<Expense, "id">) => void;
-  deleteExpense: (id: number) => void;
+  addExpense: (expense: Omit<Expense, "id">) => Promise<void>;
+  updateExpense: (id: string | number, expense: Omit<Expense, "id">) => Promise<void>;
+  deleteExpense: (id: string | number) => Promise<void>;
 };
 
-const DemoDataContext = createContext<DemoDataType | undefined>(
-  undefined
-);
+const DemoDataContext = createContext<DemoDataType | undefined>(undefined);
 
-// 6. Provider makes the data available to all pages
-export function DemoDataProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [expenses, setExpenses] = useState(initialExpenses);
-  const [budgets] = useState(initialBudgets);
+export function DemoDataProvider({ children }: { children: React.ReactNode }) {
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [budgets, setBudgets] = useState<Budget[]>(defaultBudgets);
 
-  // Add a new expense
-  function addExpense(expense: Omit<Expense, "id">) {
-    const newExpense = {
-      ...expense,
-      id: Date.now(),
-    };
+  useEffect(() => {
+    async function loadData() {
+      const [{ data: expData }, { data: budData }] = await Promise.all([
+        fetchExpenses(),
+        fetchBudgets(),
+      ]);
 
-    setExpenses((currentExpenses) => [
-      newExpense,
-      ...currentExpenses,
-    ]);
+      if (expData) {
+        setExpenses(
+          expData.map((e) => ({
+            id: e.id,
+            title: e.title,
+            category: e.category,
+            amount: Number(e.amount),
+            date: e.date,
+          }))
+        );
+      }
+
+      if (budData && budData.length > 0) {
+        setBudgets(
+          budData.map((b) => ({
+            category: b.category,
+            limit: Number(b.limit_amount),
+          }))
+        );
+      }
+    }
+
+    loadData();
+  }, []);
+
+  async function addExpense(expense: Omit<Expense, "id">) {
+    const { data, error } = await insertExpense(expense);
+    if (!error && data) {
+      setExpenses((prev) => [
+        {
+          id: data.id,
+          title: data.title,
+          category: data.category,
+          amount: Number(data.amount),
+          date: data.date,
+        },
+        ...prev,
+      ]);
+    }
   }
 
-  // Update an existing expense
-  function updateExpense(
-    id: number,
-    updatedExpense: Omit<Expense, "id">
-  ) {
-    setExpenses((currentExpenses) =>
-      currentExpenses.map((expense) =>
-        expense.id === id
-          ? { ...updatedExpense, id }
-          : expense
-      )
-    );
+  async function updateExpense(id: string | number, updated: Omit<Expense, "id">) {
+    const { data, error } = await patchExpense(String(id), updated);
+    if (!error && data) {
+      setExpenses((prev) =>
+        prev.map((e) =>
+          e.id === id
+            ? {
+                id: data.id,
+                title: data.title,
+                category: data.category,
+                amount: Number(data.amount),
+                date: data.date,
+              }
+            : e
+        )
+      );
+    }
   }
 
-  // Delete an expense
-  function deleteExpense(id: number) {
-    setExpenses((currentExpenses) =>
-      currentExpenses.filter((expense) => expense.id !== id)
-    );
+  async function deleteExpense(id: string | number) {
+    const { error } = await removeExpense(String(id));
+    if (!error) {
+      setExpenses((prev) => prev.filter((e) => e.id !== id));
+    }
   }
 
   return (
     <DemoDataContext.Provider
-      value={{
-        expenses,
-        budgets,
-        addExpense,
-        updateExpense,
-        deleteExpense,
-      }}
+      value={{ expenses, budgets, addExpense, updateExpense, deleteExpense }}
     >
       {children}
     </DemoDataContext.Provider>
   );
 }
 
-// 7. Pages use this function to access shared data
 export function useDemoData() {
   const context = useContext(DemoDataContext);
-
   if (!context) {
-    throw new Error(
-      "useDemoData must be used inside DemoDataProvider"
-    );
+    throw new Error("useDemoData must be used inside DemoDataProvider");
   }
-
   return context;
 }
