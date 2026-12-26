@@ -14,9 +14,7 @@ export default function ExpensesPage() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Food");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(
-    "2026-12-24"
-  );
+  const [date, setDate] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
 

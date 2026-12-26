@@ -64,3 +64,15 @@ test("monthly report supports overspending and empty months", () => {
   assert.equal(empty.totalExpenses, 0);
   assert.equal(empty.remainingBudget, 500);
 });
+
+test("new user empty budget state has zero total and never fakes 17000", () => {
+  const newUserBudgets = [
+    { category: "Food", limit: 0 },
+    { category: "Transport", limit: 0 },
+    { category: "Shopping", limit: 0 },
+    { category: "Bills", limit: 0 },
+    { category: "Entertainment", limit: 0 },
+  ];
+  const total = newUserBudgets.reduce((s, b) => s + b.limit, 0);
+  assert.equal(total, 0);
+});

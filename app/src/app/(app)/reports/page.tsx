@@ -118,17 +118,25 @@ export default function ReportsPage() {
 
           <div className="rounded-xl bg-[#EAF2EC] p-4">
             <p className="text-sm text-gray-500">Monthly Budget</p>
-            <h3 className="mt-2 text-xl font-bold text-gray-900">
+            <h3 className="mt-2 text-xl font-bold tabular-nums text-gray-900">
               ৳{totalBudget.toLocaleString("en-BD")}
             </h3>
           </div>
 
           <div className="rounded-xl bg-[#EAF2EC] p-4">
             <p className="text-sm text-gray-500">Remaining Budget</p>
-            <h3 className={`mt-2 text-xl font-bold ${
-              monthlyRemaining >= 0 ? "text-[#267044]" : "text-red-600"
-            }`}>
-              ৳{monthlyRemaining.toLocaleString("en-BD")}
+            <h3
+              className={`mt-2 text-xl font-bold tabular-nums ${
+                totalBudget === 0
+                  ? "text-slate-600"
+                  : monthlyRemaining >= 0
+                    ? "text-[#267044]"
+                    : "text-red-600"
+              }`}
+            >
+              {totalBudget === 0
+                ? "Not set"
+                : `৳${monthlyRemaining.toLocaleString("en-BD")}`}
             </h3>
           </div>
         </div>
