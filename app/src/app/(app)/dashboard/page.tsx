@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useDemoData } from "@/context/DemoDataContext";
 
 import {
@@ -19,6 +20,39 @@ import {
 
 export default function DashboardPage() {
   const { expenses, budgets } = useDemoData();
+  const [readAlerts, setReadAlerts] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("safespend_read_alerts");
+      if (saved) setReadAlerts(JSON.parse(saved));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  function markAlertRead(id: string) {
+    setReadAlerts((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      try {
+        localStorage.setItem("safespend_read_alerts", JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  // Current month spending prediction (Proposal Section 7.6)
+  const today = new Date();
+  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  const daysPassed = Math.max(today.getDate(), 1);
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const currentMonthSpent = expenses
+    .filter((e) => e.date.startsWith(currentMonth))
+    .reduce((sum, e) => sum + e.amount, 0);
+  const dailyAvg = currentMonthSpent / daysPassed;
+  const projectedMonthTotal = Math.round(dailyAvg * daysInMonth);
 
   // Total budget
   const totalBudget = budgets.reduce(
@@ -74,6 +108,25 @@ export default function DashboardPage() {
       limit: budget.limit,
     };
   });
+
+  // Budget Guardian alerts (Proposal Sections 7.4 & 7.8)
+  const alerts = categories
+    .filter((c) => c.limit > 0 && c.spent >= c.limit * 0.8)
+    .map((c) => {
+      const level = c.spent >= c.limit ? "exceeded" : "warning";
+      const id = `${currentMonth}-${c.name}-${level}`;
+      const pct = Math.round((c.spent / c.limit) * 100);
+      return {
+        id,
+        category: c.name,
+        level,
+        message:
+          level === "exceeded"
+            ? `${c.name} reached ${pct}% of budget (exceeded limit).`
+            : `${c.name} reached ${pct}% of budget (80% warning).`,
+      };
+    });
+  const unreadAlerts = alerts.filter((a) => !readAlerts.includes(a.id));
 
   // Chart colors
   const pieColors = [
@@ -167,6 +220,75 @@ export default function DashboardPage() {
 
           </div>
 
+          {/* Spending Prediction & Alert Center (Proposal Sections 7.6 & 7.8) */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#C9DDCE] bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#267044]">
+                Spending Prediction
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-gray-900">
+                ৳{projectedMonthTotal.toLocaleString("en-BD")}
+              </h2>
+              <p className="mt-1 text-xs text-gray-500">
+                Projected end-of-month total (৳{Math.round(dailyAvg).toLocaleString("en-BD")}/day over {daysInMonth} days).
+              </p>
+              <p
+                className={
+                  "mt-2 text-xs font-semibold " +
+                  (projectedMonthTotal > totalBudget ? "text-red-600" : "text-[#267044]")
+                }
+              >
+                {projectedMonthTotal > totalBudget
+                  ? "Likely to exceed monthly budget"
+                  : "On track to stay within budget"}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#C9DDCE] bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#267044]">
+                  Budget Guardian Alerts
+                </p>
+                <span className="rounded-full bg-[#EAF2EC] px-2 py-0.5 text-xs font-semibold text-[#14532D]">
+                  {unreadAlerts.length} unread
+                </span>
+              </div>
+
+              {alerts.length === 0 ? (
+                <p className="mt-3 text-xs text-gray-500">
+                  All categories are below 80% usage.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  {alerts.map((alert) => {
+                    const isRead = readAlerts.includes(alert.id);
+                    return (
+                      <div
+                        key={alert.id}
+                        className={`flex items-center justify-between gap-2 rounded-lg p-2 text-xs ${
+                          alert.level === "exceeded"
+                            ? "bg-red-50 text-red-700"
+                            : "bg-amber-50 text-amber-800"
+                        } ${isRead ? "opacity-60" : ""}`}
+                      >
+                        <span>{alert.message}</span>
+                        {!isRead && (
+                          <button
+                            type="button"
+                            onClick={() => markAlertRead(alert.id)}
+                            className="shrink-0 font-semibold underline"
+                          >
+                            Mark read
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Budget Overview */}
           <div className="rounded-2xl border border-[#C9DDCE] bg-white p-4 shadow-sm">
 
@@ -199,7 +321,11 @@ export default function DashboardPage() {
                         )
                       : 0;
 
-                  const overBudget = category.spent > category.limit;
+                  const overBudget = category.spent >= category.limit && category.limit > 0;
+                  const nearBudget =
+                    category.limit > 0 &&
+                    category.spent >= category.limit * 0.8 &&
+                    !overBudget;
 
                   return (
                     <div key={category.name}>
@@ -218,7 +344,11 @@ export default function DashboardPage() {
                         <div
                           className={
                             "h-full rounded-full " +
-                            (overBudget ? "bg-red-500" : "bg-[#267044]")
+                            (overBudget
+                              ? "bg-red-500"
+                              : nearBudget
+                                ? "bg-amber-500"
+                                : "bg-[#267044]")
                           }
                           style={{ width: percentage + "%" }}
                         />
@@ -226,7 +356,12 @@ export default function DashboardPage() {
 
                       {overBudget && (
                         <p className="mt-1 text-xs font-medium text-red-600">
-                          Over budget
+                          Over budget (100%+ used)
+                        </p>
+                      )}
+                      {nearBudget && (
+                        <p className="mt-1 text-xs font-medium text-amber-600">
+                          Warning: 80%+ of budget used
                         </p>
                       )}
 
