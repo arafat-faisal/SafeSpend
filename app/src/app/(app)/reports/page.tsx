@@ -10,11 +10,13 @@ export default function ReportsPage() {
   const [selectedMonth, setSelectedMonth] = useState("");
 
   useEffect(() => {
-    const today = new Date();
-    const currentMonth =
-      `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-
-    setSelectedMonth(currentMonth);
+    const timer = setTimeout(() => {
+      const today = new Date();
+      const currentMonth =
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+      setSelectedMonth(currentMonth);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const monthlyExpenses = expenses.filter((expense) =>
