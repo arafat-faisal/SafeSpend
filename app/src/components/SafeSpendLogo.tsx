@@ -5,9 +5,9 @@ interface SafeSpendLogoProps {
 }
 
 const sizeClasses = {
-  sm: { icon: "h-7 w-7", text: "text-base" },
-  md: { icon: "h-8 w-8", text: "text-lg" },
-  lg: { icon: "h-10 w-10", text: "text-xl" },
+  sm: { icon: "h-6 w-6", text: "text-base" },
+  md: { icon: "h-7 w-7", text: "text-[19px]" },
+  lg: { icon: "h-9 w-9", text: "text-[22px]" },
 };
 
 export function SafeSpendLogo({
@@ -16,7 +16,6 @@ export function SafeSpendLogo({
   showWordmark = true,
 }: SafeSpendLogoProps) {
   const isDark = variant === "dark";
-  const strokeColor = isDark ? "#4ADE80" : "#14532D";
   const upperFill = isDark ? "#FFFFFF" : "#14532D";
   const lowerFill = isDark ? "#4ADE80" : "#16A34A";
   const { icon, text } = sizeClasses[size];
@@ -31,17 +30,11 @@ export function SafeSpendLogo({
         aria-hidden="true"
       >
         <path
-          d="M3 3H29V19.5L16 29.5L3 19.5V3Z"
-          stroke={strokeColor}
-          strokeWidth="2"
-          strokeLinejoin="miter"
-        />
-        <path
-          d="M8 7H24V10.5H12V14H24V17.5H8V7Z"
+          d="M13.5 4H21C24.3137 4 27 6.68629 27 10V11.5H16.2L19.4 17H11C7.68629 17 5 14.3137 5 11V10C5 6.68629 7.68629 4 11 4H13.5Z"
           fill={upperFill}
         />
         <path
-          d="M24 19.2V21L16 26L8 21V19.2H12.2L16 21.6L19.8 19.2H24Z"
+          d="M18.5 28H11C7.68629 28 5 25.3137 5 22V20.5H15.8L12.6 15H21C24.3137 15 27 17.6863 27 21V22C27 25.3137 24.3137 28 21 28H18.5Z"
           fill={lowerFill}
         />
       </svg>
@@ -51,8 +44,8 @@ export function SafeSpendLogo({
           <span
             className={
               isDark
-                ? "font-extrabold tracking-tight text-white"
-                : "font-extrabold tracking-tight text-emerald-950"
+                ? "font-extrabold tracking-[-0.03em] text-white"
+                : "font-extrabold tracking-[-0.03em] text-emerald-950"
             }
           >
             Safe
@@ -60,8 +53,8 @@ export function SafeSpendLogo({
           <span
             className={
               isDark
-                ? "font-semibold tracking-tight text-emerald-300"
-                : "font-semibold tracking-tight text-emerald-700"
+                ? "font-bold tracking-[-0.03em] text-emerald-300"
+                : "font-bold tracking-[-0.03em] text-emerald-700"
             }
           >
             Spend
