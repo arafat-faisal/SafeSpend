@@ -242,13 +242,13 @@ export default function ExpensesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search expenses..."
-              className="rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
+              className="min-h-[44px] rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
             />
 
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
+              className="min-h-[44px] rounded-xl border border-[#C9DDCE] bg-[#F8FAF9] px-4 py-2 text-sm text-gray-900 outline-none focus:border-[#267044]"
             >
               <option value="All">All Categories</option>
               <option value="Food">Food</option>
@@ -290,7 +290,7 @@ export default function ExpensesPage() {
 
                   <button
                     onClick={() => handleEdit(expense)}
-                    className="text-sm font-semibold text-[#267044] hover:text-[#14532D]"
+                    className="min-h-[44px] min-w-[44px] rounded-lg px-2 text-sm font-semibold text-[#267044] hover:bg-white hover:text-[#14532D]"
                   >
                     Edit
                   </button>
@@ -302,7 +302,7 @@ export default function ExpensesPage() {
                         if (err) alert(err);
                       }
                     }}
-                    className="text-sm font-semibold text-red-600 hover:text-red-800"
+                    className="min-h-[44px] min-w-[44px] rounded-lg px-2 text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-800"
                   >
                     Delete
                   </button>
