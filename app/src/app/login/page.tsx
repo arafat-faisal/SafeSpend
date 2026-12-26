@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/lib/supabase/auth";
+import { SafeSpendLogo } from "@/components/SafeSpendLogo";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -71,14 +72,8 @@ export default function LoginPage() {
           <div className="relative z-10">
 
             {/* Logo */}
-            <Link href="/" className="mb-6 inline-flex items-center gap-3 lg:mb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#14532D] shadow-lg">
-                S
-              </div>
-
-              <span className="text-xl font-bold tracking-tight">
-                SafeSpend
-              </span>
+            <Link href="/" className="mb-6 inline-flex items-center lg:mb-5">
+              <SafeSpendLogo variant="dark" size="lg" />
             </Link>
 
             {/* Welcome Text */}
@@ -156,13 +151,8 @@ export default function LoginPage() {
           <div className="w-full max-w-md">
 
             {/* Compact Mobile Logo Header */}
-            <Link href="/" className="mb-6 inline-flex min-h-[44px] items-center gap-2.5 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14532D] text-lg font-bold text-white shadow-sm">
-                S
-              </div>
-              <span className="text-xl font-bold tracking-tight text-[#14532D]">
-                SafeSpend
-              </span>
+            <Link href="/" className="mb-6 inline-flex min-h-[44px] items-center lg:hidden">
+              <SafeSpendLogo variant="light" size="md" />
             </Link>
 
             {/* Form Heading */}

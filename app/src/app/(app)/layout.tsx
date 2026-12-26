@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { DemoDataProvider } from "@/context/DemoDataContext";
 import { signOut } from "@/lib/supabase/auth";
+import { SafeSpendLogo } from "@/components/SafeSpendLogo";
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", Icon: LayoutDashboard },
@@ -39,11 +40,8 @@ export default function AppLayout({
 
         {/* Mobile Top Bar */}
         <header className="no-print sticky top-0 z-30 flex items-center justify-between bg-[#14532D] px-4 py-2.5 text-white shadow-sm md:hidden">
-          <Link href="/" className="flex min-h-[44px] items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-base font-extrabold text-[#14532D]">
-              S
-            </div>
-            <span className="text-base font-bold tracking-tight">SafeSpend</span>
+          <Link href="/" className="flex min-h-[44px] items-center">
+            <SafeSpendLogo variant="dark" size="md" />
           </Link>
 
           <button
@@ -59,14 +57,11 @@ export default function AppLayout({
         {/* Desktop Left Sidebar (compact w-56, sticky full height) */}
         <aside className="no-print hidden bg-[#14532D] px-4 py-4 text-white md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col">
           {/* Logo */}
-          <Link href="/" className="mb-7 flex items-center gap-2.5 px-1 py-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg font-extrabold text-[#14532D]">
-              S
-            </div>
-            <div>
-              <h1 className="text-base font-bold leading-tight">SafeSpend</h1>
-              <p className="text-[11px] text-green-200">Finance Manager</p>
-            </div>
+          <Link href="/" className="mb-7 block px-1 py-1">
+            <SafeSpendLogo variant="dark" size="md" />
+            <p className="mt-1 pl-[42px] text-[11px] text-green-200">
+              Finance Manager
+            </p>
           </Link>
 
           {/* Menu */}
