@@ -74,13 +74,13 @@ export default function ReportsPage() {
               type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="rounded-lg border border-[#C9DDCE] px-3 py-2 text-sm"
+              className="min-h-[44px] rounded-lg border border-[#C9DDCE] px-3 py-2 text-sm"
             />
 
             <button
               onClick={() => window.print()}
               disabled={!selectedMonth}
-              className="rounded-lg bg-[#14532D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B3B20] disabled:opacity-50"
+              className="min-h-[44px] rounded-lg bg-[#14532D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B3B20] disabled:opacity-50"
             >
               Save as PDF
             </button>

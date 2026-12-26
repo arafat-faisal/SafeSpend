@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 
 test("landing page links to signup", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "SafeSpend" })).toBeVisible();
-  await page.getByRole("link", { name: "Get Started" }).click();
+  await expect(page.getByRole("heading", { name: /Track Every Taka/i })).toBeVisible();
+  await page.getByRole("link", { name: "Get Started", exact: true }).click();
   await expect(page).toHaveURL(/\/signup$/);
 });
 
