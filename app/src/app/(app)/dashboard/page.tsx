@@ -141,19 +141,19 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
 
-      {/* Header + Month Selector */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      {/* Header + Month Selector (single compact row) */}
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-medium text-[#267044]">
-            Welcome back! Here&apos;s your monthly overview
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">
             Dashboard
           </h1>
+          <p className="text-xs text-slate-600">
+            Monthly overview of your expenses, budgets, and alerts
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="dash-month" className="text-xs font-medium text-gray-600">
+          <label htmlFor="dash-month" className="text-xs font-medium text-slate-600">
             Month:
           </label>
           <input
@@ -161,72 +161,72 @@ export default function DashboardPage() {
             type="month"
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-[#C9DDCE] bg-white px-3 py-2 text-sm font-medium text-gray-800 outline-none focus:border-[#267044]"
+            className="min-h-[44px] rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 outline-none focus:border-[#267044] md:min-h-[38px]"
           />
         </div>
       </div>
 
       {/* Top Row: 3 Full-Width KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-sm font-medium text-gray-500">Total Expenses</p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-900">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Expenses</p>
+          <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-950">
             ৳{totalSpent.toLocaleString("en-BD")}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             {monthExpenses.length} transactions in {activeMonth || "..."}
           </p>
         </div>
 
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-sm font-medium text-gray-500">Total Budget</p>
-          <h2 className="mt-2 text-2xl font-bold text-[#14532D]">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Budget</p>
+          <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-[#14532D]">
             ৳{totalBudget.toLocaleString("en-BD")}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             {budgets.length} categories
           </p>
         </div>
 
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-sm font-medium text-gray-500">Remaining Budget</p>
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Remaining Budget</p>
           <h2
             className={
-              "mt-2 text-2xl font-bold " +
+              "mt-1.5 text-2xl font-bold tabular-nums " +
               (remaining >= 0 ? "text-[#267044]" : "text-red-600")
             }
           >
             ৳{remaining.toLocaleString("en-BD")}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             {remaining >= 0 ? "Budget left" : "Over monthly budget"}
           </p>
         </div>
       </div>
 
       {/* Second Row: Spending Prediction & Alert Center */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#267044]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#267044]">
             Spending Prediction
           </p>
           {totalSpent === 0 ? (
-            <p className="mt-3 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-slate-500">
               Add expenses in {activeMonth || "this month"} to see your end-of-month projection.
             </p>
           ) : (
             <>
-              <h2 className="mt-2 text-2xl font-bold text-gray-900">
+              <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-950">
                 ৳{projectedMonthTotal.toLocaleString("en-BD")}
               </h2>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 {isCurrentMonth
                   ? `Projected end-of-month total (৳${Math.round(dailyAvg).toLocaleString("en-BD")}/day across ${monthInfo.daysInMonth} days).`
                   : `Total recorded spending for ${activeMonth}.`}
               </p>
               <p
                 className={
-                  "mt-2 text-xs font-semibold " +
+                  "mt-1.5 text-xs font-semibold " +
                   (projectedMonthTotal > totalBudget ? "text-red-600" : "text-[#267044]")
                 }
               >
@@ -238,28 +238,28 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#267044]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#267044]">
               Budget Guardian Alerts
             </p>
-            <span className="rounded-full bg-[#EAF2EC] px-2.5 py-1 text-xs font-semibold text-[#14532D]">
+            <span className="rounded-full bg-[#EAF2EC] px-2.5 py-0.5 text-xs font-semibold text-[#14532D]">
               {unreadAlerts.length} unread
             </span>
           </div>
 
           {alerts.length === 0 ? (
-            <p className="mt-3 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-slate-500">
               All categories are below 80% usage for {activeMonth || "this month"}.
             </p>
           ) : (
-            <div className="mt-3 space-y-2">
+            <div className="mt-2.5 space-y-2">
               {alerts.map((alert) => {
                 const isRead = readAlerts.includes(alert.id);
                 return (
                   <div
                     key={alert.id}
-                    className={`flex flex-col justify-between gap-2 rounded-xl px-3 py-2.5 text-xs sm:flex-row sm:items-center ${
+                    className={`flex flex-col justify-between gap-2 rounded-lg px-3 py-2 text-xs sm:flex-row sm:items-center ${
                       alert.level === "exceeded"
                         ? "bg-red-50 text-red-700"
                         : "bg-amber-50 text-amber-800"
@@ -270,7 +270,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => markAlertRead(alert.id)}
-                        className="min-h-[44px] shrink-0 rounded-lg px-2 font-semibold underline hover:bg-black/5"
+                        className="min-h-[44px] shrink-0 rounded-md px-2 font-semibold underline hover:bg-black/5 md:min-h-[32px]"
                       >
                         Mark read
                       </button>
@@ -284,22 +284,22 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 3: Charts Side-by-Side (balanced heights) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Monthly Expenses Bar Chart */}
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-lg font-semibold text-gray-900">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)]">
+          <h2 className="mb-2 text-base font-semibold text-emerald-950">
             Monthly Expenses
           </h2>
 
           {monthlyData.length === 0 ? (
-            <div className="flex h-[180px] items-center justify-center rounded-xl bg-[#F5F9F6]">
-              <p className="text-sm text-gray-500">
+            <div className="flex h-[210px] items-center justify-center rounded-lg bg-[#F5F9F6]">
+              <p className="text-sm text-slate-500">
                 No expense data available.
               </p>
             </div>
           ) : (
-            <div className="rounded-xl bg-[#F7FAF8] p-2">
-              <ResponsiveContainer width="100%" height={180}>
+            <div className="rounded-lg bg-[#F7FAF8] p-2">
+              <ResponsiveContainer width="100%" height={210}>
                 <BarChart
                   data={monthlyData}
                   margin={{ top: 8, right: 12, left: 0, bottom: 5 }}
@@ -343,21 +343,21 @@ export default function DashboardPage() {
         </div>
 
         {/* Category-wise Expenses Donut Chart */}
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-lg font-semibold text-gray-900">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)]">
+          <h2 className="mb-2 text-base font-semibold text-emerald-950">
             Category-wise Expenses
           </h2>
 
           {pieData.length === 0 ? (
-            <div className="flex h-[180px] items-center justify-center rounded-xl bg-[#F5F9F6]">
-              <p className="text-sm text-gray-500">
+            <div className="flex h-[210px] items-center justify-center rounded-lg bg-[#F5F9F6]">
+              <p className="text-sm text-slate-500">
                 No expenses in {activeMonth || "this month"}.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-center gap-3 rounded-xl bg-[#F7FAF8] p-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-center gap-3 rounded-lg bg-[#F7FAF8] p-2 sm:grid-cols-2">
               <div className="relative min-w-0">
-                <ResponsiveContainer width="100%" height={165}>
+                <ResponsiveContainer width="100%" height={210}>
                   <PieChart>
                     <Pie
                       data={pieData}
@@ -390,7 +390,7 @@ export default function DashboardPage() {
 
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-xs text-gray-500">Total Spent</span>
-                  <span className="mt-0.5 text-base font-bold text-gray-900">
+                  <span className="mt-0.5 text-base font-bold tabular-nums text-emerald-950">
                     ৳{pieTotal.toLocaleString("en-BD")}
                   </span>
                 </div>

@@ -42,8 +42,8 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center overflow-y-auto bg-[#E0ECE3] px-3 py-3 sm:px-5 sm:py-4 lg:h-dvh lg:min-h-0 lg:overflow-hidden">
 
-      {/* Main Card */}
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-3xl bg-white shadow-2xl lg:h-[calc(100dvh-32px)] lg:min-h-0 lg:grid-cols-[1.2fr_0.8fr]">
+      {/* Main Card (compact max-w-4xl fits inside 620px laptop height) */}
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-emerald-950/10 bg-white shadow-xl lg:grid-cols-[1.1fr_0.9fr]">
 
         {/* LEFT WELCOME SECTION (hidden on mobile so form stays above the fold) */}
         <section className="relative hidden flex-col justify-center overflow-hidden bg-gradient-to-br from-[#14532D] via-[#1C653C] to-[#267044] px-7 py-7 text-white sm:px-12 lg:flex lg:min-h-0 lg:px-12 lg:py-5 xl:px-16">
@@ -151,7 +151,7 @@ export default function LoginPage() {
         </section>
 
         {/* RIGHT LOGIN SECTION */}
-        <section className="flex items-center justify-center bg-white px-6 py-8 sm:px-10 lg:min-h-0 lg:px-10 lg:py-5 xl:px-14">
+        <section className="flex items-center justify-center bg-white p-6 lg:p-7">
 
           <div className="w-full max-w-md">
 
@@ -181,7 +181,7 @@ export default function LoginPage() {
             </div>
 
             {/* Login Form */}
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-3">
 
               {/* Email */}
               <div>
