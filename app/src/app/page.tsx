@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BellRing, FileDown, Sparkles } from "lucide-react";
+import { SafeSpendLogo } from "@/components/SafeSpendLogo";
 
 const features = [
   {
@@ -33,13 +34,8 @@ export default function Home() {
     <main className="flex min-h-dvh flex-col justify-between bg-[radial-gradient(ellipse_at_top,_#ffffff_0%,_#E2EFE6_70%)] text-[#17211B]">
       {/* Compact Top Bar (56px) */}
       <header className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-5 sm:px-6">
-        <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5 md:min-h-[38px]">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#14532D] text-base font-extrabold text-white shadow-sm">
-            S
-          </div>
-          <span className="text-lg font-bold tracking-tight text-[#14532D]">
-            SafeSpend
-          </span>
+        <Link href="/" className="inline-flex min-h-[44px] items-center md:min-h-[38px]">
+          <SafeSpendLogo variant="light" size="md" />
         </Link>
 
         <Link
