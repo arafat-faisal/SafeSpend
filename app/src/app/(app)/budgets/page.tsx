@@ -20,6 +20,7 @@ export default function BudgetsPage() {
   const [adaptToHistory, setAdaptToHistory] = useState(true);
   const [suggestion, setSuggestion] = useState<SmartBudgetResult | null>(null);
   const [applyingAll, setApplyingAll] = useState(false);
+  const [appliedAllFlash, setAppliedAllFlash] = useState(false);
   const [appliedMessage, setAppliedMessage] = useState("");
 
   useEffect(() => {
@@ -76,7 +77,9 @@ export default function BudgetsPage() {
     }
 
     setApplyingAll(false);
+    setAppliedAllFlash(true);
     setAppliedMessage("All 5 smart budgets have been saved!");
+    setTimeout(() => setAppliedAllFlash(false), 1500);
   }
 
   // Calculate total budget and spending
@@ -103,14 +106,14 @@ export default function BudgetsPage() {
 
       {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <p className="text-sm text-gray-500">Total Budget</p>
           <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
             ৳{totalBudget.toLocaleString("en-BD")}
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <p className="text-sm text-gray-500">Total Spent</p>
           <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
             ৳{totalSpent.toLocaleString("en-BD")}
@@ -153,7 +156,7 @@ export default function BudgetsPage() {
 
           <button
             type="submit"
-            className="min-h-[44px] shrink-0 rounded-xl bg-white px-6 py-2.5 text-sm font-bold text-[#14532D] transition hover:bg-[#D5F1DC]"
+            className="min-h-[44px] shrink-0 rounded-xl bg-white px-6 py-2.5 text-sm font-bold text-[#14532D] transition-all duration-150 hover:bg-[#D5F1DC] active:scale-[0.98]"
           >
             Generate Suggestions
           </button>
@@ -171,7 +174,7 @@ export default function BudgetsPage() {
 
         {/* Preview of generated suggestions */}
         {suggestion && (
-          <div className="mt-5 rounded-xl bg-white p-5 text-gray-900">
+          <div className="animate-fade-in-up mt-5 rounded-xl bg-white p-5 text-gray-900">
             <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#267044]">
@@ -193,9 +196,13 @@ export default function BudgetsPage() {
                 type="button"
                 onClick={handleApplyAll}
                 disabled={applyingAll}
-                className="min-h-[44px] shrink-0 rounded-xl bg-[#14532D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0B3B20] disabled:opacity-60"
+                className="min-h-[44px] shrink-0 rounded-xl bg-[#14532D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98] disabled:opacity-60"
               >
-                {applyingAll ? "Applying..." : "Apply All Budgets"}
+                {applyingAll
+                  ? "Applying..."
+                  : appliedAllFlash
+                    ? "Saved ✓"
+                    : "Apply All Budgets"}
               </button>
             </div>
 
@@ -279,9 +286,9 @@ export default function BudgetsPage() {
                       <button
                         type="button"
                         onClick={() => saveCategoryBudget(index, budget.category)}
-                        className="min-h-[44px] min-w-[68px] rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0B3B20]"
+                        className="min-h-[44px] min-w-[76px] rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98]"
                       >
-                        {savedIndex === index ? "Saved!" : "Save"}
+                        {savedIndex === index ? "Saved ✓" : "Save"}
                       </button>
                     </div>
                   </div>
@@ -290,7 +297,7 @@ export default function BudgetsPage() {
                 {/* Progress bar (matches /dashboard colors: red >= 100%, amber >= 80%, green < 80%) */}
                 <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#C9DDCE]">
                   <div
-                    className={`h-full rounded-full transition-all ${
+                    className={`h-full rounded-full transition-all duration-500 ease-out ${
                       isOverBudget
                         ? "bg-red-500"
                         : isWarning

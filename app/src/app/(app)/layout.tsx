@@ -49,7 +49,7 @@ export default function AppLayout({
         </header>
 
         {/* Desktop Left Sidebar */}
-        <aside className="no-print hidden bg-[#14532D] px-5 py-6 text-white md:fixed md:inset-y-0 md:left-0 md:flex md:h-screen md:w-64 md:flex-col">
+        <aside className="no-print hidden bg-[#14532D] px-5 py-6 text-white md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
           {/* Logo */}
           <Link href="/" className="mb-10 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-xl font-extrabold text-[#14532D]">
@@ -102,7 +102,7 @@ export default function AppLayout({
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 md:ml-64 md:px-8 md:pb-8 md:pt-6 print:m-0 print:p-0">
+        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 md:px-8 md:pb-8 md:pt-6 print:m-0 print:p-0">
           <div className="mx-auto w-full max-w-6xl">
             {children}
           </div>

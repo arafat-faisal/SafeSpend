@@ -71,7 +71,7 @@ export default function Home() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/signup"
-            className="inline-flex min-h-[48px] items-center rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] px-8 py-3 text-base font-semibold text-white shadow-md transition hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg"
+            className="inline-flex min-h-[48px] items-center rounded-xl bg-gradient-to-r from-[#14532D] to-[#267044] px-8 py-3 text-base font-semibold text-white shadow-md transition-all duration-150 hover:from-[#0B3B20] hover:to-[#14532D] hover:shadow-lg active:scale-[0.98]"
           >
             Get Started Free
           </Link>
@@ -89,7 +89,7 @@ export default function Home() {
           {features.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm"
+              className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2EC] text-xl font-bold text-[#14532D]">
                 {feature.icon}

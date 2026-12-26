@@ -168,7 +168,7 @@ export default function DashboardPage() {
 
       {/* Top Row: 3 Full-Width KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <p className="text-sm font-medium text-gray-500">Total Expenses</p>
           <h2 className="mt-2 text-2xl font-bold text-gray-900">
             ৳{totalSpent.toLocaleString("en-BD")}
@@ -178,7 +178,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <p className="text-sm font-medium text-gray-500">Total Budget</p>
           <h2 className="mt-2 text-2xl font-bold text-[#14532D]">
             ৳{totalBudget.toLocaleString("en-BD")}
@@ -188,7 +188,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
           <p className="text-sm font-medium text-gray-500">Remaining Budget</p>
           <h2
             className={
@@ -283,10 +283,141 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Third Row: Budget Overview + Charts */}
+      {/* Row 3: Charts Side-by-Side (balanced heights) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Monthly Expenses Bar Chart */}
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+          <h2 className="mb-3 text-lg font-semibold text-gray-900">
+            Monthly Expenses
+          </h2>
+
+          {monthlyData.length === 0 ? (
+            <div className="flex h-[180px] items-center justify-center rounded-xl bg-[#F5F9F6]">
+              <p className="text-sm text-gray-500">
+                No expense data available.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-xl bg-[#F7FAF8] p-2">
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart
+                  data={monthlyData}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 5 }}
+                >
+                  <CartesianGrid strokeDasharray="4 5" vertical={false} stroke="#E1EBE4" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 12, fill: "#64756A" }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickMargin={8}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "#64756A" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={48}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "#E8F2EB" }}
+                    formatter={(value) => "৳" + Number(value).toLocaleString("en-BD")}
+                    labelFormatter={(label) => "Month: " + label}
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #C9DDCE",
+                      backgroundColor: "#FFFFFF",
+                    }}
+                  />
+                  <Bar
+                    dataKey="total"
+                    fill="#267044"
+                    radius={[9, 9, 2, 2]}
+                    barSize={42}
+                    maxBarSize={48}
+                    activeBar={{ fill: "#14532D" }}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* Category-wise Expenses Donut Chart */}
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+          <h2 className="mb-3 text-lg font-semibold text-gray-900">
+            Category-wise Expenses
+          </h2>
+
+          {pieData.length === 0 ? (
+            <div className="flex h-[180px] items-center justify-center rounded-xl bg-[#F5F9F6]">
+              <p className="text-sm text-gray-500">
+                No expenses in {activeMonth || "this month"}.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-center gap-3 rounded-xl bg-[#F7FAF8] p-3 sm:grid-cols-2">
+              <div className="relative min-w-0">
+                <ResponsiveContainer width="100%" height={165}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="spent"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={66}
+                      innerRadius={45}
+                      paddingAngle={3}
+                      stroke="#FFFFFF"
+                      strokeWidth={3}
+                    >
+                      {pieData.map((category, index) => (
+                        <Cell
+                          key={category.name}
+                          fill={pieColors[index % pieColors.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => "৳" + Number(value).toLocaleString("en-BD")}
+                      contentStyle={{
+                        borderRadius: "12px",
+                        border: "1px solid #C9DDCE",
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-xs text-gray-500">Total Spent</span>
+                  <span className="mt-0.5 text-base font-bold text-gray-900">
+                    ৳{pieTotal.toLocaleString("en-BD")}
+                  </span>
+                </div>
+              </div>
+
+              <div className="min-w-0 space-y-2 pl-1">
+                {pieData.map((category, index) => (
+                  <div key={category.name} className="flex items-center gap-2">
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: pieColors[index % pieColors.length] }}
+                    />
+                    <span className="truncate text-sm font-medium text-gray-700">
+                      {category.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Row 4: Budget Overview + Recent Expenses Side-by-Side (balanced heights) */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {/* Budget Overview */}
-        <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">
               Budget Overview
@@ -326,7 +457,7 @@ export default function DashboardPage() {
                   <div className="h-2.5 overflow-hidden rounded-full bg-[#E8F0EA]">
                     <div
                       className={
-                        "h-full rounded-full transition-all " +
+                        "h-full rounded-full transition-all duration-500 ease-out " +
                         (overBudget
                           ? "bg-red-500"
                           : nearBudget
@@ -353,176 +484,45 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Charts Column */}
-        <div className="flex flex-col gap-4">
-          {/* Monthly Expenses Bar Chart */}
-          <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">
-              Monthly Expenses
+        {/* Recent Expenses for Active Month */}
+        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Recent Expenses
             </h2>
-
-            {monthlyData.length === 0 ? (
-              <div className="flex h-[170px] items-center justify-center rounded-xl bg-[#F5F9F6]">
-                <p className="text-sm text-gray-500">
-                  No expense data available.
-                </p>
-              </div>
-            ) : (
-              <div className="rounded-xl bg-[#F7FAF8] p-2">
-                <ResponsiveContainer width="100%" height={170}>
-                  <BarChart
-                    data={monthlyData}
-                    margin={{ top: 8, right: 12, left: 0, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="4 5" vertical={false} stroke="#E1EBE4" />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 12, fill: "#64756A" }}
-                      axisLine={false}
-                      tickLine={false}
-                      tickMargin={8}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 11, fill: "#64756A" }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={48}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "#E8F2EB" }}
-                      formatter={(value) => "৳" + Number(value).toLocaleString("en-BD")}
-                      labelFormatter={(label) => "Month: " + label}
-                      contentStyle={{
-                        borderRadius: "12px",
-                        border: "1px solid #C9DDCE",
-                        backgroundColor: "#FFFFFF",
-                      }}
-                    />
-                    <Bar
-                      dataKey="total"
-                      fill="#267044"
-                      radius={[9, 9, 2, 2]}
-                      barSize={42}
-                      maxBarSize={48}
-                      activeBar={{ fill: "#14532D" }}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+            <Link
+              href="/expenses"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#267044] hover:text-[#0B3B20]"
+            >
+              View All →
+            </Link>
           </div>
 
-          {/* Category-wise Expenses Donut Chart */}
-          <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">
-              Category-wise Expenses
-            </h2>
-
-            {pieData.length === 0 ? (
-              <div className="flex h-[150px] items-center justify-center rounded-xl bg-[#F5F9F6]">
-                <p className="text-sm text-gray-500">
-                  No expenses in {activeMonth || "this month"}.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 items-center gap-3 rounded-xl bg-[#F7FAF8] p-3 sm:grid-cols-2">
-                <div className="relative min-w-0">
-                  <ResponsiveContainer width="100%" height={150}>
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="spent"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={62}
-                        innerRadius={43}
-                        paddingAngle={3}
-                        stroke="#FFFFFF"
-                        strokeWidth={3}
-                      >
-                        {pieData.map((category, index) => (
-                          <Cell
-                            key={category.name}
-                            fill={pieColors[index % pieColors.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(value) => "৳" + Number(value).toLocaleString("en-BD")}
-                        contentStyle={{
-                          borderRadius: "12px",
-                          border: "1px solid #C9DDCE",
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-xs text-gray-500">Total Spent</span>
-                    <span className="mt-0.5 text-base font-bold text-gray-900">
-                      ৳{pieTotal.toLocaleString("en-BD")}
-                    </span>
+          {monthExpenses.length === 0 ? (
+            <p className="py-10 text-center text-sm text-gray-500">
+              No expenses recorded in {activeMonth || "this month"}.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {monthExpenses.slice(0, 5).map((expense) => (
+                <div
+                  key={expense.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-[#EAF2EC] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+                >
+                  <div>
+                    <p className="font-medium text-gray-900">{expense.title}</p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {expense.category} · {expense.date}
+                    </p>
                   </div>
-                </div>
-
-                <div className="min-w-0 space-y-2 pl-1">
-                  {pieData.map((category, index) => (
-                    <div key={category.name} className="flex items-center gap-2">
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full"
-                        style={{ backgroundColor: pieColors[index % pieColors.length] }}
-                      />
-                      <span className="truncate text-sm font-medium text-gray-700">
-                        {category.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Expenses for Active Month */}
-      <div className="rounded-2xl border border-[#C9DDCE] bg-white p-5 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Recent Expenses
-          </h2>
-          <Link
-            href="/expenses"
-            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#267044] hover:text-[#0B3B20]"
-          >
-            View All →
-          </Link>
-        </div>
-
-        {monthExpenses.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-500">
-            No expenses recorded in {activeMonth || "this month"}.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {monthExpenses.slice(0, 3).map((expense) => (
-              <div
-                key={expense.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-[#EAF2EC] p-3.5"
-              >
-                <div>
-                  <p className="font-medium text-gray-900">{expense.title}</p>
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    {expense.category} · {expense.date}
+                  <p className="font-semibold text-gray-900">
+                    ৳{expense.amount.toLocaleString("en-BD")}
                   </p>
                 </div>
-                <p className="font-semibold text-gray-900">
-                  ৳{expense.amount.toLocaleString("en-BD")}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
     </div>
