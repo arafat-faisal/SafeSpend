@@ -89,40 +89,35 @@ export default function BudgetsPage() {
   return (
     <div className="space-y-6">
 
-      {/* Page heading */}
+      {/* Page heading (compact single row) */}
       <div>
-        <p className="text-sm font-medium text-[#267044]">
-          Plan your spending
-        </p>
-
-        <h1 className="mt-1 text-3xl font-bold text-gray-900">
+        <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">
           Budgets
         </h1>
-
-        <p className="mt-2 text-sm text-gray-600">
-          Set spending limits manually or generate smart budgets from your monthly income.
+        <p className="text-xs text-slate-600">
+          Set spending limits manually or generate smart budgets from your monthly income
         </p>
       </div>
 
       {/* Summary cards */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-sm text-gray-500">Total Budget</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Budget</p>
+          <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-[#14532D]">
             ৳{totalBudget.toLocaleString("en-BD")}
           </h2>
         </div>
 
-        <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-          <p className="text-sm text-gray-500">Total Spent</p>
-          <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
+        <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Spent</p>
+          <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-[#14532D]">
             ৳{totalSpent.toLocaleString("en-BD")}
           </h2>
         </div>
       </div>
 
       {/* Smart Budget Generator Card */}
-      <div className="rounded-2xl border border-[#C9DDCE] bg-gradient-to-br from-[#14532D] to-[#267044] p-6 text-white shadow-sm">
+      <div className="rounded-xl border border-emerald-950/10 bg-gradient-to-br from-[#14532D] to-[#267044] p-5 text-white shadow-sm">
         <div className="mb-4">
           <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-[#D5F1DC]">
             Smart Algorithm · Tiered + Adaptive
@@ -281,12 +276,12 @@ export default function BudgetsPage() {
                         min="1"
                         value={limit === 0 ? "" : limit}
                         onChange={(e) => updateLimit(index, e.target.value)}
-                        className="min-h-[44px] w-36 rounded-lg border border-[#C9DDCE] bg-white px-3 py-2 text-right font-semibold text-gray-900 outline-none focus:border-[#267044]"
+                        className="min-h-[44px] w-32 rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-right font-semibold tabular-nums text-emerald-950 outline-none focus:border-[#267044] md:min-h-[38px]"
                       />
                       <button
                         type="button"
                         onClick={() => saveCategoryBudget(index, budget.category)}
-                        className="min-h-[44px] min-w-[76px] rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98]"
+                        className="min-h-[44px] min-w-[74px] rounded-lg bg-[#14532D] px-4 py-1.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98] md:min-h-[38px]"
                       >
                         {savedIndex === index ? "Saved ✓" : "Save"}
                       </button>

@@ -96,39 +96,36 @@ export default function ExpensesPage() {
   return (
     <div className="space-y-8">
 
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      {/* Page heading (compact single row) */}
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm font-medium text-[#267044]">
-            Manage your spending
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-gray-900">
+          <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">
             Expenses
           </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Track and manage all your daily expenses.
+          <p className="text-xs text-slate-600">
+            Track and manage all your daily expenses
           </p>
         </div>
 
         <button
           onClick={showForm ? handleCancel : openAddForm}
-          className="min-h-[44px] rounded-xl bg-[#14532D] px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98]"
+          className="min-h-[44px] rounded-xl bg-[#14532D] px-5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98] md:min-h-[38px]"
         >
           {showForm ? "Cancel" : "+ Add Expense"}
         </button>
       </div>
 
       {/* Summary card */}
-      <div className="animate-fade-in-up rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-        <p className="text-sm font-medium text-gray-500">
+      <div className="animate-fade-in-up rounded-xl border border-emerald-950/10 bg-white p-4 shadow-[0_1px_3px_rgba(20,83,45,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Total Expenses
         </p>
 
-        <h2 className="mt-2 text-3xl font-bold text-[#14532D]">
+        <h2 className="mt-1.5 text-2xl font-bold tabular-nums text-[#14532D]">
           ৳{totalExpenses.toLocaleString("en-BD")}
         </h2>
 
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-0.5 text-xs text-slate-500">
           {expenses.length} transactions recorded
         </p>
       </div>

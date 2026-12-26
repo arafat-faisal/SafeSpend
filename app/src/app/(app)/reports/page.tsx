@@ -49,15 +49,15 @@ export default function ReportsPage() {
     <div className="space-y-6">
 
       <div className="no-print">
-        <h1 className="text-3xl font-bold text-gray-900">Reports</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          View and download your monthly financial reports.
+        <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">Reports</h1>
+        <p className="text-xs text-slate-600">
+          View and download your monthly financial reports
         </p>
       </div>
 
       <div
         id="monthly-report"
-        className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm"
+        className="rounded-xl border border-emerald-950/10 bg-white p-5 shadow-[0_1px_3px_rgba(20,83,45,0.06)]"
       >
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#C9DDCE] pb-5">
           <div>
@@ -74,13 +74,13 @@ export default function ReportsPage() {
               type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="min-h-[44px] rounded-lg border border-[#C9DDCE] px-3 py-2 text-sm"
+              className="min-h-[44px] rounded-lg border border-emerald-950/15 px-3 py-1.5 text-sm md:min-h-[38px]"
             />
 
             <button
               onClick={() => window.print()}
               disabled={!selectedMonth}
-              className="min-h-[44px] rounded-lg bg-[#14532D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0B3B20] disabled:opacity-50"
+              className="min-h-[44px] rounded-lg bg-[#14532D] px-5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98] disabled:opacity-50 md:min-h-[38px]"
             >
               Save as PDF
             </button>

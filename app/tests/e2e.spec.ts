@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("landing page links to signup", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Track Every Taka/i })).toBeVisible();
-  await page.getByRole("link", { name: "Get Started", exact: true }).click();
+  await page.getByRole("link", { name: /Get Started/i }).first().click();
   await expect(page).toHaveURL(/\/signup$/);
 });
 
