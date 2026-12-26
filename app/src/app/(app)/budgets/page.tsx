@@ -8,7 +8,8 @@ import {
 } from "@/lib/smartBudget";
 
 export default function BudgetsPage() {
-  const { budgets, expenses, updateBudget } = useDemoData();
+  const { budgets, expenses, budgetMonth, setBudgetMonth, updateBudget } =
+    useDemoData();
 
   // Only store unsaved user edits per category; saved limits come directly from context
   const [draftLimits, setDraftLimits] = useState<Record<string, number>>({});
@@ -16,6 +17,11 @@ export default function BudgetsPage() {
     b.category in draftLimits ? draftLimits[b.category] : b.limit
   );
   const [savedIndex, setSavedIndex] = useState<number | null>(null);
+
+  // Add Custom Category state (ER Diagram: USER creates CATEGORY)
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryLimit, setNewCategoryLimit] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
 
   // Smart Budget Generator state
   const [monthlyIncome, setMonthlyIncome] = useState("");
@@ -37,8 +43,11 @@ export default function BudgetsPage() {
   // Persist a single category's budget limit to Supabase
   async function saveCategoryBudget(index: number, category: string) {
     const limit = limits[index];
-    if (limit <= 0) return;
-    const err = await updateBudget(category, limit);
+    if (limit <= 0) {
+      alert("Please enter a valid budget amount greater than 0.");
+      return;
+    }
+    const err = await updateBudget(category, limit, budgetMonth);
     if (err) {
       alert(err);
       return;
@@ -50,6 +59,31 @@ export default function BudgetsPage() {
     });
     setSavedIndex(index);
     setTimeout(() => setSavedIndex(null), 1500);
+  }
+
+  // Create a custom category and save its monthly budget in Supabase
+  async function handleAddCategory(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleanName = newCategoryName.trim();
+    const limitNum = Number(newCategoryLimit);
+    if (!cleanName) {
+      alert("Please enter a category name.");
+      return;
+    }
+    if (!limitNum || limitNum <= 0) {
+      alert("Please enter a monthly budget limit greater than 0.");
+      return;
+    }
+
+    setAddingCategory(true);
+    const err = await updateBudget(cleanName, limitNum, budgetMonth);
+    setAddingCategory(false);
+    if (err) {
+      alert(err);
+      return;
+    }
+    setNewCategoryName("");
+    setNewCategoryLimit("");
   }
 
   // Run the Hybrid Tiered + Historical Blend algorithm
@@ -72,10 +106,10 @@ export default function BudgetsPage() {
 
     for (const item of suggestion.suggestions) {
       if (item.limit > 0) {
-        const err = await updateBudget(item.category, item.limit);
+        const err = await updateBudget(item.category, item.limit, budgetMonth);
         if (err) {
           setDraftLimits({});
-    setApplyingAll(false);
+          setApplyingAll(false);
           alert(`Could not save ${item.category}: ${err}`);
           return;
         }
@@ -85,25 +119,46 @@ export default function BudgetsPage() {
     setDraftLimits({});
     setApplyingAll(false);
     setAppliedAllFlash(true);
-    setAppliedMessage("All 5 smart budgets have been saved!");
+    setAppliedMessage(`All 5 smart budgets saved for ${budgetMonth}!`);
     setTimeout(() => setAppliedAllFlash(false), 1500);
   }
 
-  // Calculate total budget and spending
+  // Scope spending on /budgets to the selected month (Activity Diagram 5)
+  const monthExpenses = budgetMonth
+    ? expenses.filter((e) => e.date.startsWith(budgetMonth))
+    : expenses;
   const totalBudget = limits.reduce((total, limit) => total + limit, 0);
-  const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0);
+  const totalSpent = monthExpenses.reduce((total, expense) => total + expense.amount, 0);
 
   return (
     <div className="space-y-6">
 
-      {/* Page heading (compact single row) */}
-      <div>
-        <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">
-          Budgets
-        </h1>
-        <p className="text-xs text-slate-600">
-          Set spending limits manually or generate smart budgets from your monthly income
-        </p>
+      {/* Page heading + Month Selector (Activity Diagram 5: Select Category and Month) */}
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-xl font-bold text-emerald-950 lg:text-2xl">
+            Budgets
+          </h1>
+          <p className="text-xs text-slate-600">
+            Set monthly category limits, add custom categories, or generate smart budgets from your income
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="budget-month" className="text-xs font-medium text-slate-600">
+            Month:
+          </label>
+          <input
+            id="budget-month"
+            type="month"
+            value={budgetMonth}
+            onChange={(e) => {
+              setDraftLimits({});
+              setBudgetMonth(e.target.value);
+            }}
+            className="min-h-[44px] rounded-lg border border-emerald-950/15 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 outline-none focus:border-[#267044] md:min-h-[38px]"
+          />
+        </div>
       </div>
 
       {/* Summary cards */}
@@ -236,15 +291,47 @@ export default function BudgetsPage() {
         )}
       </div>
 
-      {/* Budget categories */}
-      <div className="rounded-2xl border border-[#C9DDCE] bg-white p-6 shadow-sm">
-        <h2 className="mb-6 text-xl font-bold text-gray-900">
-          Category Budgets
-        </h2>
+      {/* Budget categories + Add Custom Category */}
+      <div className="rounded-xl border border-emerald-950/10 bg-white p-5 shadow-[0_1px_3px_rgba(20,83,45,0.06)]">
+        <div className="mb-5 flex flex-col justify-between gap-4 border-b border-emerald-950/10 pb-5 lg:flex-row lg:items-end">
+          <div>
+            <h2 className="text-lg font-bold text-emerald-950">
+              Category Budgets
+            </h2>
+            <p className="text-xs text-slate-500">
+              Add a custom category or update limits for {budgetMonth || "this month"}
+            </p>
+          </div>
 
-        <div className="space-y-5">
+          <form onSubmit={handleAddCategory} className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={newCategoryName}
+              onChange={(e) => setNewCategoryName(e.target.value)}
+              placeholder="New category (e.g. Health)"
+              className="min-h-[44px] w-48 rounded-lg border border-emerald-950/15 bg-[#F8FAF9] px-3 py-1.5 text-sm text-slate-900 outline-none focus:border-[#267044] md:min-h-[38px]"
+            />
+            <input
+              type="number"
+              min="1"
+              value={newCategoryLimit}
+              onChange={(e) => setNewCategoryLimit(e.target.value)}
+              placeholder="Limit (৳)"
+              className="min-h-[44px] w-28 rounded-lg border border-emerald-950/15 bg-[#F8FAF9] px-3 py-1.5 text-sm tabular-nums text-slate-900 outline-none focus:border-[#267044] md:min-h-[38px]"
+            />
+            <button
+              type="submit"
+              disabled={addingCategory}
+              className="min-h-[44px] rounded-lg bg-[#14532D] px-4 py-1.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#0B3B20] active:scale-[0.98] disabled:opacity-60 md:min-h-[38px]"
+            >
+              {addingCategory ? "Adding..." : "+ Add Category"}
+            </button>
+          </form>
+        </div>
+
+        <div className="space-y-4">
           {budgets.map((budget, index) => {
-            const spent = expenses
+            const spent = monthExpenses
               .filter((expense) => expense.category === budget.category)
               .reduce((total, expense) => total + expense.amount, 0);
 

@@ -25,14 +25,12 @@ export type Budget = {
   limit: number;
 };
 
-// Every new account starts with ৳0 limits until the user sets real budgets
-// (or applies suggestions from the Smart Budget Generator on /budgets).
-const emptyBudgets: Budget[] = [
-  { category: "Food", limit: 0 },
-  { category: "Transport", limit: 0 },
-  { category: "Shopping", limit: 0 },
-  { category: "Bills", limit: 0 },
-  { category: "Entertainment", limit: 0 },
+export const DEFAULT_CATEGORIES = [
+  "Food",
+  "Transport",
+  "Shopping",
+  "Bills",
+  "Entertainment",
 ];
 
 function getCurrentMonth() {
@@ -43,38 +41,44 @@ function getCurrentMonth() {
 type DemoDataType = {
   expenses: Expense[];
   budgets: Budget[];
+  categories: string[];
+  budgetMonth: string;
+  setBudgetMonth: (month: string) => void;
   isLoading: boolean;
   loadError: string | null;
   addExpense: (expense: Omit<Expense, "id">) => Promise<string | null>;
   updateExpense: (id: string | number, expense: Omit<Expense, "id">) => Promise<string | null>;
   deleteExpense: (id: string | number) => Promise<string | null>;
-  updateBudget: (category: string, limit: number) => Promise<string | null>;
+  updateBudget: (category: string, limit: number, month?: string) => Promise<string | null>;
 };
 
 const DemoDataContext = createContext<DemoDataType | undefined>(undefined);
 
 export function DemoDataProvider({ children }: { children: React.ReactNode }) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [budgets, setBudgets] = useState<Budget[]>(emptyBudgets);
+  const [savedBudgets, setSavedBudgets] = useState<Budget[]>([]);
+  const [budgetMonth, setBudgetMonth] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Set default current month on mount (keeps Next.js 16 prerender deterministic)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setBudgetMonth((prev) => prev || getCurrentMonth());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Load all user expenses once on mount
   useEffect(() => {
     let active = true;
 
-    async function loadData() {
-      setIsLoading(true);
-      setLoadError(null);
-      const month = getCurrentMonth();
-      const [expRes, budRes] = await Promise.all([
-        fetchExpenses(),
-        fetchBudgets(month),
-      ]);
-
+    async function loadExpenses() {
+      const expRes = await fetchExpenses();
       if (!active) return;
 
-      if (expRes.error || budRes.error) {
-        setLoadError(expRes.error?.message || budRes.error?.message || "Failed to load data.");
+      if (expRes.error) {
+        setLoadError(expRes.error.message);
       }
 
       if (expRes.data) {
@@ -88,27 +92,61 @@ export function DemoDataProvider({ children }: { children: React.ReactNode }) {
           }))
         );
       }
-
-      // Only show saved Supabase limits; unsaved categories stay at ৳0 (never fake ৳17,000)
-      if (budRes.data) {
-        setBudgets(
-          emptyBudgets.map((def) => {
-            const match = budRes.data.find((b) => b.category === def.category);
-            return match
-              ? { category: match.category, limit: Number(match.limit_amount) }
-              : def;
-          })
-        );
-      }
-
       setIsLoading(false);
     }
 
-    loadData();
+    loadExpenses();
     return () => {
       active = false;
     };
   }, []);
+
+  // Load budgets whenever the selected month changes (Activity Diagram 5)
+  useEffect(() => {
+    let active = true;
+
+    async function loadMonthBudgets() {
+      const budRes = await fetchBudgets(budgetMonth);
+      if (!active) return;
+
+      if (budRes.error) {
+        setLoadError(budRes.error.message);
+        return;
+      }
+
+      if (budRes.data) {
+        setSavedBudgets(
+          budRes.data.map((b) => ({
+            category: b.category,
+            limit: Number(b.limit_amount),
+          }))
+        );
+      }
+    }
+
+    if (budgetMonth) {
+      loadMonthBudgets();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [budgetMonth]);
+
+  // Dynamic category list: 5 defaults + any custom categories in user's budgets or expenses
+  const categories = Array.from(
+    new Set([
+      ...DEFAULT_CATEGORIES,
+      ...savedBudgets.map((b) => b.category),
+      ...expenses.map((e) => e.category),
+    ])
+  );
+
+  // Build full budget list (saved limits or ৳0 for unsaved categories — never fake ৳17,000)
+  const budgets: Budget[] = categories.map((category) => {
+    const match = savedBudgets.find((b) => b.category === category);
+    return { category, limit: match ? match.limit : 0 };
+  });
 
   async function addExpense(expense: Omit<Expense, "id">) {
     const { data, error } = await insertExpense(expense);
@@ -158,19 +196,33 @@ export function DemoDataProvider({ children }: { children: React.ReactNode }) {
     return null;
   }
 
-  async function updateBudget(category: string, limit: number) {
-    const month = getCurrentMonth();
+  async function updateBudget(category: string, limit: number, month?: string) {
+    const targetMonth = month || budgetMonth || getCurrentMonth();
+    const cleanCategory = category.trim();
+    if (!cleanCategory) {
+      return "Category name is required.";
+    }
+
     const { error } = await saveBudget({
-      category,
+      category: cleanCategory,
       limit_amount: limit,
-      month,
+      month: targetMonth,
     });
     if (error) {
       return error.message;
     }
-    setBudgets((prev) =>
-      prev.map((b) => (b.category === category ? { ...b, limit } : b))
-    );
+
+    if (targetMonth === budgetMonth) {
+      setSavedBudgets((prev) => {
+        const exists = prev.some((b) => b.category === cleanCategory);
+        if (exists) {
+          return prev.map((b) =>
+            b.category === cleanCategory ? { ...b, limit } : b
+          );
+        }
+        return [...prev, { category: cleanCategory, limit }];
+      });
+    }
     return null;
   }
 
@@ -179,6 +231,9 @@ export function DemoDataProvider({ children }: { children: React.ReactNode }) {
       value={{
         expenses,
         budgets,
+        categories,
+        budgetMonth,
+        setBudgetMonth,
         isLoading,
         loadError,
         addExpense,

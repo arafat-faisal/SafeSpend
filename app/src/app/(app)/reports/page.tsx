@@ -1,23 +1,11 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { useDemoData } from "@/context/DemoDataContext";
 
 export default function ReportsPage() {
-  const { expenses, budgets } = useDemoData();
-
-  const [selectedMonth, setSelectedMonth] = useState("");
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const today = new Date();
-      const currentMonth =
-        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-      setSelectedMonth(currentMonth);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
+  const { expenses, budgets, budgetMonth, setBudgetMonth } = useDemoData();
+  const selectedMonth = budgetMonth;
 
   const monthlyExpenses = expenses.filter((expense) =>
     expense.date.startsWith(selectedMonth)
@@ -75,7 +63,7 @@ export default function ReportsPage() {
             <input
               type="month"
               value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
+              onChange={(e) => setBudgetMonth(e.target.value)}
               className="min-h-[44px] rounded-lg border border-emerald-950/15 px-3 py-1.5 text-sm md:min-h-[38px]"
             />
 
