@@ -21,7 +21,7 @@ test("signup validates mismatched and short passwords", async ({ page }) => {
   await page.getByLabel("Email Address").fill("qa-test@example.com");
   await page.getByLabel("Password", { exact: true }).fill("Test@123");
   await page.getByLabel("Confirm Password").fill("Different@123");
-  await page.getByRole("button", { name: /create account|sign up/i }).click();
+  await page.getByRole("button", { name: "Create Account" }).click();
   await expect(page.getByText("Passwords do not match.")).toBeVisible();
   await page.getByLabel("Confirm Password").fill("Test@123");
   await page.getByLabel("Password", { exact: true }).fill("123");
