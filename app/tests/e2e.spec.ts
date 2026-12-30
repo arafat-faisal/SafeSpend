@@ -25,6 +25,7 @@ test("signup validates mismatched and short passwords", async ({ page }) => {
   await expect(page.getByText("Passwords do not match.")).toBeVisible();
   await page.getByLabel("Confirm Password").fill("Test@123");
   await page.getByLabel("Password", { exact: true }).fill("123");
+  await page.getByLabel("Confirm Password", { exact: true }).fill("123");
   await page.getByRole("button", { name: /create account|sign up/i }).click();
   await expect(page.getByText("Password must be at least 6 characters.")).toBeVisible();
 });
